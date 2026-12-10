@@ -1,0 +1,9 @@
+import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R3_H3_R2
+
+/-!
+Step `Erdos101.erdos_101.R1.H1.R1.H1.R3.H2.R3.H3.R2.H3`: a linear identity in the Erdos101 slope reduction.
+-/
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R3_H3_R2.H3 := by
+  intro h1 h2 h3 s1 t hA hB
+  linear_combination hA - hB
