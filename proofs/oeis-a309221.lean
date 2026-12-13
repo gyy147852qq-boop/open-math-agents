@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a309221
 import Mathlib
 
+open Finset List Function
 /-!
 # A309221: the normalized expected range of a knight's random walk is an integer
 
@@ -27,7 +28,7 @@ def σ (m m' : Move) : Move :=
 
 lemma jump_σ : ∀ m m' : Move, jump (σ m m') = L m (jump m') := by decide
 
-lemma σ_bij : ∀ m : Move, Function.Bijective (σ m) := by decide
+lemma σ_bij : ∀ m : Move, Bijective (σ m) := by decide
 
 lemma σ_zero : ∀ m : Move, σ m (false, false, false) = m := by decide
 
@@ -41,7 +42,7 @@ lemma L_zero (m : Move) : L m 0 = 0 := by
   obtain ⟨a, b, c⟩ := m
   cases a <;> cases b <;> cases c <;> rfl
 
-lemma L_inj (m : Move) : Function.Injective (L m) := by
+lemma L_inj (m : Move) : Injective (L m) := by
   intro p q h
   obtain ⟨a, b, c⟩ := m
   obtain ⟨p1, p2⟩ := p
@@ -52,31 +53,31 @@ lemma visited_map (m : Move) : ∀ ws : List Move,
     visited (ws.map (σ m)) = (visited ws).image (L m)
   | [] => by simp [visited, L_zero]
   | m' :: ws => by
-    simp only [List.map_cons, visited, visited_map m ws, Finset.image_insert, L_zero,
-      Finset.image_image]
+    simp only [List.map_cons, visited, visited_map m ws, image_insert, L_zero,
+      image_image]
     congr 2
     funext p
     simp [jump_σ, L_add]
 
 lemma card_map (m : Move) {n : ℕ} (w : Fin n → Move) :
-    (visited (List.ofFn (σ m ∘ w))).card = (visited (List.ofFn w)).card := by
-  rw [← List.map_ofFn, visited_map, Finset.card_image_of_injective _ (L_inj m)]
+    (visited (ofFn (σ m ∘ w))).card = (visited (ofFn w)).card := by
+  rw [← map_ofFn, visited_map, card_image_of_injective _ (L_inj m)]
 
 /-- Every fibre `{w | w 0 = m}` has the same total as the fibre of `(false, false, false)`. -/
 lemma fiber (n : ℕ) (m : Move) :
-    ∑ w ∈ Finset.univ.filter (fun w : Fin (n + 1) → Move => w 0 = m), (visited (List.ofFn w)).card =
-    ∑ w ∈ Finset.univ.filter (fun w : Fin (n + 1) → Move => w 0 = (false, false, false)),
-      (visited (List.ofFn w)).card := by
+    ∑ w ∈ univ.filter (fun w : Fin (n + 1) → Move => w 0 = m), (visited (ofFn w)).card =
+    ∑ w ∈ univ.filter (fun w : Fin (n + 1) → Move => w 0 = (false, false, false)),
+      (visited (ofFn w)).card := by
   let e : Move ≃ Move := Equiv.ofBijective (σ m) (σ_bij m)
   have he0 : e.symm m = (false, false, false) := by
     rw [Equiv.symm_apply_eq]; exact (σ_zero m).symm
-  refine Finset.sum_nbij' (fun w => e.symm ∘ w) (fun w => e ∘ w) ?_ ?_ ?_ ?_ ?_
+  refine sum_nbij' (fun w => e.symm ∘ w) (fun w => e ∘ w) ?_ ?_ ?_ ?_ ?_
   · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
+    simp only [Finset.mem_filter, mem_univ, true_and] at hw ⊢
     simp [hw, he0]
   · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-    simp only [Function.comp_apply, hw]
+    simp only [Finset.mem_filter, mem_univ, true_and] at hw ⊢
+    simp only [comp_apply, hw]
     exact σ_zero m
   · intro w _; funext i; simp
   · intro w _; funext i; simp
@@ -90,11 +91,11 @@ lemma fiber (n : ℕ) (m : Move) :
     exact this
 
 lemma total (n : ℕ) :
-    ∑ w : Fin (n + 1) → Move, (visited (List.ofFn w)).card =
-    8 * ∑ w ∈ Finset.univ.filter (fun w : Fin (n + 1) → Move => w 0 = (false, false, false)),
-      (visited (List.ofFn w)).card := by
-  rw [← Finset.sum_fiberwise Finset.univ (fun w : Fin (n + 1) → Move => w 0)]
-  rw [Finset.sum_congr rfl fun m _ => fiber n m, Finset.sum_const, Finset.card_univ]
+    ∑ w : Fin (n + 1) → Move, (visited (ofFn w)).card =
+    8 * ∑ w ∈ univ.filter (fun w : Fin (n + 1) → Move => w 0 = (false, false, false)),
+      (visited (ofFn w)).card := by
+  rw [← sum_fiberwise univ (fun w : Fin (n + 1) → Move => w 0)]
+  rw [sum_congr rfl fun m _ => fiber n m, sum_const, card_univ]
   rfl
 
 theorem main' : ∀ n : ℕ, ∃ z : ℤ, a n = (z : ℚ) := by
@@ -102,8 +103,8 @@ theorem main' : ∀ n : ℕ, ∃ z : ℤ, a n = (z : ℚ) := by
   cases n with
   | zero => exact ⟨1, by simp [a]⟩
   | succ n =>
-    refine ⟨(∑ w ∈ Finset.univ.filter (fun w : Fin (n + 1) → Move => w 0 = (false, false, false)),
-      (visited (List.ofFn w)).card : ℕ), ?_⟩
+    refine ⟨(∑ w ∈ univ.filter (fun w : Fin (n + 1) → Move => w 0 = (false, false, false)),
+      (visited (ofFn w)).card : ℕ), ?_⟩
     simp only [a, expectedRange]
     rw [total, show 3 * (n + 1) - 3 = 3 * n by omega]
     push_cast
