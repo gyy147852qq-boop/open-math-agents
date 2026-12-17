@@ -1,20 +1,22 @@
 import OMAStatements.S_mo_364549
+
+open Finset Function Set Real ENNReal Fin Fintype Polynomial
 open OMA.S_mo_364549
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped ENNReal NNReal BigOperators Topology
 
-noncomputable def mixTheta (a : ℝ) (ha : 0 < a) : Set.Ioo (0 : ℝ) 1 × ℝ :=
+noncomputable def mixTheta (a : ℝ) (ha : 0 < a) : Ioo (0 : ℝ) 1 × ℝ :=
   (⟨1 / (a + 1), by
     constructor
     · positivity
     · exact (div_lt_iff₀ (by positivity)).2 (by linarith)⟩, 0)
 
 noncomputable def mixD (a t : ℝ) : ℝ :=
-  (1 / (a + 1) * gaussianPDFReal 0 1 t) * (a + Real.exp (t - 1 / 2))
+  (1 / (a + 1) * gaussianPDFReal 0 1 t) * (a + exp (t - 1 / 2))
 
 lemma mixD_pos (a t : ℝ) (ha : 0 < a) : 0 < mixD a t := by
   have := gaussianPDFReal_pos 0 1 t one_ne_zero
-  have := Real.exp_pos (t - 1 / 2)
+  have := exp_pos (t - 1 / 2)
   unfold mixD
   positivity
 
@@ -24,9 +26,9 @@ lemma mixD_cont (a : ℝ) : Continuous (mixD a) := by
   fun_prop
 
 lemma mix_shift (t : ℝ) :
-    gaussianPDFReal 1 1 t = gaussianPDFReal 0 1 t * Real.exp (t - 1 / 2) := by
+    gaussianPDFReal 1 1 t = gaussianPDFReal 0 1 t * exp (t - 1 / 2) := by
   simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero, mul_assoc,
-    ← Real.exp_add]
+    ← exp_add]
   congr 2
   ring
 
@@ -60,8 +62,8 @@ lemma mix_law (a : ℝ) (ha : 0 < a) :
   have h0 := (gaussianPDFReal_pos 0 1 t one_ne_zero).le
   have h1 := (gaussianPDFReal_pos 1 1 t one_ne_zero).le
   simp only [gaussianPDF_def]
-  rw [← ENNReal.ofReal_mul hp', ← ENNReal.ofReal_mul hp.le,
-    ← ENNReal.ofReal_add (mul_nonneg hp' h0) (mul_nonneg hp.le h1)]
+  rw [← ofReal_mul hp', ← ofReal_mul hp.le,
+    ← ofReal_add (mul_nonneg hp' h0) (mul_nonneg hp.le h1)]
   congr 1
   rw [mix_shift]
   have hpa : 1 - p = p * a := by
@@ -69,16 +71,16 @@ lemma mix_law (a : ℝ) (ha : 0 < a) :
     field_simp
     <;> ring
   change (1 - p) * gaussianPDFReal 0 1 t + p *
-    (gaussianPDFReal 0 1 t * Real.exp (t - 1 / 2)) =
-    (p * gaussianPDFReal 0 1 t) * (a + Real.exp (t - 1 / 2))
+    (gaussianPDFReal 0 1 t * exp (t - 1 / 2)) =
+    (p * gaussianPDFReal 0 1 t) * (a + exp (t - 1 / 2))
   rw [hpa]
   ring
 
 lemma mix_law_finite (a : ℝ) (ha : 0 < a) :
     sumLaw (mixTheta a ha) Set.univ ≠ ∞ := by
   unfold sumLaw bernoulliReal
-  rw [Measure.map_apply (by fun_prop) MeasurableSet.univ, Set.preimage_univ,
-    ← Set.univ_prod_univ, Measure.prod_prod]
+  rw [Measure.map_apply (by fun_prop) MeasurableSet.univ, preimage_univ,
+    ← univ_prod_univ, Measure.prod_prod]
   simp [Measure.add_apply, Measure.smul_apply]
 
 lemma mix_transfer (ν : Measure ℝ) (h f g L M : ℝ → ℝ)
@@ -88,41 +90,41 @@ lemma mix_transfer (ν : Measure ℝ) (h f g L M : ℝ → ℝ)
     (hL : Measurable L) (hM : Measurable M)
     (hfin : (volume.withDensity (fun t => ENNReal.ofReal (f t))) Set.univ ≠ ∞)
     (e₁ : volume.withDensity (fun t => ENNReal.ofReal (f t)) =
-      ν.withDensity (fun t => ENNReal.ofReal (h t * Real.exp (L t))))
+      ν.withDensity (fun t => ENNReal.ofReal (h t * exp (L t))))
     (e₂ : volume.withDensity (fun t => ENNReal.ofReal (g t)) =
-      ν.withDensity (fun t => ENNReal.ofReal (h t * Real.exp (M t)))) :
+      ν.withDensity (fun t => ENNReal.ofReal (h t * exp (M t)))) :
     ∀ᵐ t ∂(volume : Measure ℝ), Real.log (f t) - Real.log (g t) = L t - M t := by
-  let q : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (Real.exp (L t - M t))
-  have hq : Measurable q := ENNReal.measurable_ofReal.comp ((hL.sub hM).exp)
+  let q : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (exp (L t - M t))
+  have hq : Measurable q := measurable_ofReal.comp ((hL.sub hM).exp)
   have he : volume.withDensity (fun t => ENNReal.ofReal (f t)) =
       volume.withDensity ((fun t => ENNReal.ofReal (g t)) * q) := by
     rw [withDensity_mul (f := fun t => ENNReal.ofReal (g t)) _
-      (ENNReal.measurable_ofReal.comp hg) hq, e₁, e₂,
-      ← withDensity_mul (f := fun t => ENNReal.ofReal (h t * Real.exp (M t))) _
-        (ENNReal.measurable_ofReal.comp (hh.mul hM.exp)) hq]
+      (measurable_ofReal.comp hg) hq, e₁, e₂,
+      ← withDensity_mul (f := fun t => ENNReal.ofReal (h t * exp (M t))) _
+        (measurable_ofReal.comp (hh.mul hM.exp)) hq]
     congr 1
     funext t
-    change ENNReal.ofReal (h t * Real.exp (L t)) =
-      ENNReal.ofReal (h t * Real.exp (M t)) * ENNReal.ofReal (Real.exp (L t - M t))
-    rw [← ENNReal.ofReal_mul (mul_nonneg (hh₀ t) (Real.exp_pos _).le), mul_assoc,
-      ← Real.exp_add]
+    change ENNReal.ofReal (h t * exp (L t)) =
+      ENNReal.ofReal (h t * exp (M t)) * ENNReal.ofReal (exp (L t - M t))
+    rw [← ofReal_mul (mul_nonneg (hh₀ t) (exp_pos _).le), mul_assoc,
+      ← exp_add]
     congr 3
     ring
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ] at hfin
-  have hae := (withDensity_eq_iff (ENNReal.measurable_ofReal.comp hf).aemeasurable
-    ((ENNReal.measurable_ofReal.comp hg).mul hq).aemeasurable hfin).1 he
+  have hae := (withDensity_eq_iff (measurable_ofReal.comp hf).aemeasurable
+    ((measurable_ofReal.comp hg).mul hq).aemeasurable hfin).1 he
   filter_upwards [hae] with t ht
   change ENNReal.ofReal (f t) =
-    ENNReal.ofReal (g t) * ENNReal.ofReal (Real.exp (L t - M t)) at ht
-  rw [← ENNReal.ofReal_mul (hg₀ t).le] at ht
+    ENNReal.ofReal (g t) * ENNReal.ofReal (exp (L t - M t)) at ht
+  rw [← ofReal_mul (hg₀ t).le] at ht
   have hr := congrArg ENNReal.toReal ht
-  rw [ENNReal.toReal_ofReal (hf₀ t).le,
-    ENNReal.toReal_ofReal (mul_nonneg (hg₀ t).le (Real.exp_pos _).le)] at hr
-  rw [hr, Real.log_mul (hg₀ t).ne' (Real.exp_pos _).ne', Real.log_exp]
+  rw [toReal_ofReal (hf₀ t).le,
+    toReal_ofReal (mul_nonneg (hg₀ t).le (exp_pos _).le)] at hr
+  rw [hr, log_mul (hg₀ t).ne' (exp_pos _).ne', log_exp]
   ring
 
-lemma mix_log_independent {n : ℕ} (a c : Fin n → ℝ) (ha : ∀ i, 0 < a i)
-    (hai : Function.Injective a) (b : ℝ)
+lemma zz {n : ℕ} (a c : Fin n → ℝ) (ha : ∀ i, 0 < a i)
+    (hai : Injective a) (b : ℝ)
     (h : ∀ u > 0, (∑ i, c i * Real.log (a i + u)) = b) :
     ∀ i, c i = 0 := by
   classical
@@ -135,46 +137,46 @@ lemma mix_log_independent {n : ℕ} (a c : Fin n → ℝ) (ha : ∀ i, 0 < a i)
     have he : (fun _ : ℝ => b) =ᶠ[𝓝 u] (fun x => ∑ i, c i * Real.log (a i + x)) :=
       (show ∀ᶠ x in 𝓝 u, x ∈ Ioi (0 : ℝ) from Ioi_mem_nhds hu).mono (fun x hx => (h x hx).symm)
     exact (ds.congr_of_eventuallyEq he).unique (hasDerivAt_const u b)
-  let P : Polynomial ℝ := ∑ i, Polynomial.C (c i) *
-    ∏ j ∈ Finset.univ.erase i, (Polynomial.C (a j) + Polynomial.X)
+  let P : Polynomial ℝ := ∑ i, C (c i) *
+    ∏ j ∈ Finset.univ.erase i, (C (a j) + X)
   have heval (u : ℝ) : P.eval u =
       ∑ i, c i * ∏ j ∈ Finset.univ.erase i, (a j + u) := by
-    simp [P, Polynomial.eval_finsetSum, Polynomial.eval_prod]
+    simp [P, eval_finsetSum, eval_prod]
   have hp : P = 0 := by
     apply P.eq_zero_of_infinite_isRoot
-    apply (Set.Ioi_infinite (0 : ℝ)).mono
+    apply (Ioi_infinite (0 : ℝ)).mono
     intro u hu
     change 0 < u at hu
     change P.eval u = 0
-    rw [heval, ← zero_mul (∏ j, (a j + u)), ← hd u hu, Finset.sum_mul]
+    rw [heval, ← zero_mul (∏ j, (a j + u)), ← hd u hu, sum_mul]
     apply Finset.sum_congr rfl
     intro i hi
-    rw [← Finset.prod_erase_mul Finset.univ (fun j => a j + u) hi]
+    rw [← prod_erase_mul Finset.univ (fun j => a j + u) hi]
     have hn : a i + u ≠ 0 := by have := ha i; positivity
     field_simp
   intro i
   have hz : (∑ j, c j * ∏ l ∈ Finset.univ.erase j, (a l + -a i)) = 0 := by
-    rw [← heval, hp, Polynomial.eval_zero]
+    rw [← heval, hp, eval_zero]
   rw [Finset.sum_eq_single i] at hz
   · apply (mul_eq_zero.mp hz).resolve_right
-    apply Finset.prod_ne_zero_iff.mpr
+    apply prod_ne_zero_iff.mpr
     intro j hj hjz
     have he : a j = a i := by linarith
-    exact (Finset.mem_erase.mp hj).1 (hai he)
+    exact (mem_erase.mp hj).1 (hai he)
   · intro j _ hj
     apply mul_eq_zero_of_right
-    apply Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨Ne.symm hj, Finset.mem_univ _⟩)
+    apply prod_eq_zero (mem_erase.mpr ⟨Ne.symm hj, mem_univ _⟩)
     ring
   · simp
 
 lemma mix_log_split (a t : ℝ) (ha : 0 < a) :
     Real.log (mixD a t) = Real.log (1 / (a + 1)) +
-      Real.log (gaussianPDFReal 0 1 t) + Real.log (a + Real.exp (t - 1 / 2)) := by
+      Real.log (gaussianPDFReal 0 1 t) + Real.log (a + exp (t - 1 / 2)) := by
   have hp : 0 < 1 / (a + 1) := by positivity
   have hg := gaussianPDFReal_pos 0 1 t one_ne_zero
-  have he := add_pos ha (Real.exp_pos (t - 1 / 2))
+  have he := add_pos ha (exp_pos (t - 1 / 2))
   unfold mixD
-  rw [Real.log_mul (mul_pos hp hg).ne' he.ne', Real.log_mul hp.ne' hg.ne']
+  rw [log_mul (mul_pos hp hg).ne' he.ne', log_mul hp.ne' hg.ne']
 
 set_option maxHeartbeats 1000000 in
 theorem OMA.solution : type_of% @OMA.S_mo_364549.main := by
@@ -182,7 +184,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_364549.main := by
   rintro ⟨k, ν, h, T, η, A, hh, hT, hh₀, hlaw⟩
   let a : Fin (k + 2) → ℝ := fun i => (i.val : ℝ) + 1
   have ha (i : Fin (k + 2)) : 0 < a i := by dsimp [a]; positivity
-  have hai : Function.Injective a := by
+  have hai : Injective a := by
     intro i j hij
     apply Fin.val_injective
     have e : (i.val : ℝ) = (j.val : ℝ) := by dsimp [a] at hij; linarith
@@ -192,7 +194,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_364549.main := by
   have hL (i : Fin (k + 2)) : Measurable (L i) := by
     unfold L
     fun_prop
-  let v (i : Fin (k + 2)) : Fin (k + 1) → ℝ := Fin.cons 1 (η (θ i))
+  let v (i : Fin (k + 2)) : Fin (k + 1) → ℝ := cons 1 (η (θ i))
   have hn : ¬ LinearIndependent ℝ v := by
     intro hv
     have hc := hv.fintype_card_le_finrank
@@ -209,7 +211,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_364549.main := by
     simpa [v] using hcoord r.succ
   have he (i : Fin (k + 2)) :
       volume.withDensity (fun t => ENNReal.ofReal (mixD (a i) t)) =
-      ν.withDensity (fun t => ENNReal.ofReal (h t * Real.exp (L i t))) := by
+      ν.withDensity (fun t => ENNReal.ofReal (h t * exp (L i t))) := by
     rw [← mix_law (a i) (ha i)]
     exact hlaw (θ i)
   have hdiff : ∀ᵐ t ∂(volume : Measure ℝ), ∀ i : Fin (k + 2),
@@ -228,14 +230,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_364549.main := by
     calc
       (∑ i, c i * Real.log (mixD (a i) t)) =
           ∑ i, c i * (Real.log (mixD (a i) t) - Real.log (mixD (a 0) t)) := by
-        simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hc0, zero_mul, sub_zero]
+        simp only [mul_sub, sum_sub_distrib, ← sum_mul, hc0, zero_mul, sub_zero]
       _ = ∑ i, c i * (L i t - L 0 t) := Finset.sum_congr rfl fun i _ => by rw [ht i]
       _ = b := by
-        simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hc0, zero_mul, sub_zero]
+        simp only [mul_sub, sum_sub_distrib, ← sum_mul, hc0, zero_mul, sub_zero]
         dsimp [L, b]
-        simp only [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        simp_rw [← mul_assoc, ← Finset.sum_mul, hcη, zero_mul, Finset.sum_const_zero, zero_sub]
+        simp only [mul_sub, sum_sub_distrib, mul_sum]
+        rw [sum_comm]
+        simp_rw [← mul_assoc, ← sum_mul, hcη, zero_mul, sum_const_zero, zero_sub]
   have hcont : Continuous (fun t => ∑ i, c i * Real.log (mixD (a i) t)) := by
     apply continuous_finsetSum
     intro i _
@@ -246,8 +248,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_364549.main := by
       (∑ i, c i * Real.log (a i + u)) = b - ∑ i, c i * Real.log (1 / (a i + 1)) := by
     have eq := congrFun hall (Real.log u + 1 / 2)
     change (∑ i, c i * Real.log (mixD (a i) (Real.log u + 1 / 2))) = b at eq
-    simp_rw [mix_log_split _ _ (ha _), add_sub_cancel_right, Real.exp_log hu,
-      mul_add, Finset.sum_add_distrib] at eq
-    rw [← Finset.sum_mul, hc0, zero_mul, add_zero] at eq
+    simp_rw [mix_log_split _ _ (ha _), add_sub_cancel_right, exp_log hu,
+      mul_add, sum_add_distrib] at eq
+    rw [← sum_mul, hc0, zero_mul, add_zero] at eq
     linarith
-  exact hi₀ (mix_log_independent a c ha hai _ hlogs i₀)
+  exact hi₀ (zz a c ha hai _ hlogs i₀)
