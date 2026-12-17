@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_221966
 import Mathlib
 
+open Finset List Multiset Int Fin Fintype
 namespace OMA.P_mo_221966
 
 open MvPolynomial OMA.S_mo_221966
@@ -10,48 +11,48 @@ noncomputable def mono {n N : ℕ} (w : Fin n → Fin N) : MvPolynomial (Fin N) 
 /-! ## Part A: `hsymm` as a sum over monotone words -/
 
 theorem sort_map_mono {N k : ℕ} (w : Fin k → Fin N) (hw : Monotone w) :
-    Multiset.sort (Multiset.map w Finset.univ.val) (· ≤ ·) = List.ofFn w := by
-  rw [Fin.univ_val_map, Multiset.coe_sort]
-  apply List.mergeSort_eq_self
-  have : (List.ofFn w).SortedLE := (List.sortedLE_ofFn_iff).2 hw
+    sort (map w univ.val) (· ≤ ·) = ofFn w := by
+  rw [univ_val_map, coe_sort]
+  apply mergeSort_eq_self
+  have : (ofFn w).SortedLE := (sortedLE_ofFn_iff).2 hw
   simpa using this.pairwise
 
 theorem hsymm_eq (N k : ℕ) :
     hsymm (Fin N) ℤ k = ∑ w : Fin k → Fin N, if Monotone w then mono w else 0 := by
   classical
-  rw [← Finset.sum_filter]
+  rw [← sum_filter]
   unfold hsymm
   symm
-  refine Finset.sum_bij' (fun w _ => (⟨Multiset.map w Finset.univ.val, by simp⟩ : Sym (Fin N) k))
-    (fun s _ => fun i => (Multiset.sort s.1 (· ≤ ·))[i.1]'(by
+  refine sum_bij' (fun w _ => (⟨map w univ.val, by simp⟩ : Sym (Fin N) k))
+    (fun s _ => fun i => (sort s.1 (· ≤ ·))[i.1]'(by
       rw [Multiset.length_sort, s.2]; exact i.2)) ?_ ?_ ?_ ?_ ?_
-  · intro w _; exact Finset.mem_univ _
+  · intro w _; exact mem_univ _
   · intro s _
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [Finset.mem_filter, mem_univ, true_and]
     intro a b hab
-    have hs : (Multiset.sort s.1 (· ≤ ·)).SortedLE :=
-      List.Pairwise.sortedLE (Multiset.pairwise_sort _ _)
+    have hs : (sort s.1 (· ≤ ·)).SortedLE :=
+      Pairwise.sortedLE (pairwise_sort _ _)
     exact hs.getElem_le_getElem_of_le hab
   · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
+    simp only [Finset.mem_filter, mem_univ, true_and] at hw
     funext i
     simp only
     have := sort_map_mono w hw
-    rw [List.getElem_of_eq this]
+    rw [getElem_of_eq this]
     simp
   · intro s _
     apply Subtype.ext
     simp only
-    rw [Fin.univ_val_map]
-    conv_rhs => rw [← Multiset.sort_eq s.1 (· ≤ ·)]
+    rw [univ_val_map]
+    conv_rhs => rw [← sort_eq s.1 (· ≤ ·)]
     congr 1
-    apply List.ext_getElem
+    apply ext_getElem
     · simp [Multiset.length_sort, s.2]
     · intro j h1 h2
       simp
   · intro w _
     unfold mono
-    rw [Finset.prod_eq_multiset_prod, Multiset.map_map]
+    rw [prod_eq_multiset_prod, Multiset.map_map]
     rfl
 
 /-! ## Part B: products of `hsymm` over blocks -/
@@ -69,9 +70,9 @@ theorem good_empty_iff {n N : ℕ} (w : Fin n → Fin N) : Good n ∅ w ↔ Mono
     cases n with
     | zero => intro a; exact a.elim0
     | succ m =>
-      rw [Fin.monotone_iff_le_succ]
+      rw [monotone_iff_le_succ]
       intro i
-      exact h (Fin.castSucc i) i.succ (by simp) (by simp)
+      exact h (castSucc i) i.succ (by simp) (by simp)
   · intro h i k hk _
     apply h
     rw [Fin.le_def]; omega
@@ -93,39 +94,39 @@ theorem hProd_empty (n N : ℕ) : hProd n N ∅ = hsymm (Fin N) ℤ n := by
   simp [hProd, blockLen, nextBd_empty]
 
 theorem append_lt {a m N : ℕ} (u : Fin a → Fin N) (v : Fin m → Fin N) (i : Fin (a + m))
-    (h : i.val < a) : Fin.append u v i = u ⟨i.val, h⟩ := by
-  obtain ⟨j, rfl⟩ : ∃ j : Fin a, i = Fin.castAdd m j := ⟨⟨i.val, h⟩, Fin.ext rfl⟩
-  rw [Fin.append_left]
+    (h : i.val < a) : append u v i = u ⟨i.val, h⟩ := by
+  obtain ⟨j, rfl⟩ : ∃ j : Fin a, i = castAdd m j := ⟨⟨i.val, h⟩, Fin.ext rfl⟩
+  rw [append_left]
   rfl
 
 theorem append_ge {a m N : ℕ} (u : Fin a → Fin N) (v : Fin m → Fin N) (i : Fin (a + m))
-    (h : a ≤ i.val) : Fin.append u v i = v ⟨i.val - a, by omega⟩ := by
-  obtain ⟨j, rfl⟩ : ∃ j : Fin m, i = Fin.natAdd a j :=
+    (h : a ≤ i.val) : append u v i = v ⟨i.val - a, by omega⟩ := by
+  obtain ⟨j, rfl⟩ : ∃ j : Fin m, i = natAdd a j :=
     ⟨⟨i.val - a, by omega⟩, Fin.ext (by simp; omega)⟩
-  rw [Fin.append_right]
+  rw [append_right]
   congr 1
   ext
   simp
 
 theorem good_append {a m N : ℕ} {s : Finset ℕ} (hs : ∀ x ∈ s, x < a)
     (u : Fin a → Fin N) (v : Fin m → Fin N) :
-    Good (a + m) (insert a s) (Fin.append u v) ↔ Good a s u ∧ Good m ∅ v := by
+    Good (a + m) (insert a s) (append u v) ↔ Good a s u ∧ Good m ∅ v := by
   constructor
   · intro h
     constructor
     · intro i k hk hks
-      have := h (Fin.castAdd m i) (Fin.castAdd m k) (by simpa using hk) (by
-        simp only [Fin.coe_castAdd, Finset.mem_insert, not_or]
+      have := h (castAdd m i) (castAdd m k) (by simpa using hk) (by
+        simp only [coe_castAdd, mem_insert, not_or]
         exact ⟨by have := k.2; omega, hks⟩)
-      simpa [Fin.append_left] using this
+      simpa [append_left] using this
     · intro i k hk _
-      have := h (Fin.natAdd a i) (Fin.natAdd a k) (by simp; omega) (by
-        simp only [Fin.coe_natAdd, Finset.mem_insert, not_or]
+      have := h (natAdd a i) (natAdd a k) (by simp; omega) (by
+        simp only [coe_natAdd, mem_insert, not_or]
         refine ⟨by omega, fun hm => ?_⟩
         have := hs _ hm; omega)
-      simpa [Fin.append_right] using this
+      simpa [append_right] using this
   · rintro ⟨hu, hv⟩ i k hk hks
-    simp only [Finset.mem_insert, not_or] at hks
+    simp only [mem_insert, not_or] at hks
     by_cases hka : k.val < a
     · rw [append_lt u v i (by omega), append_lt u v k hka]
       exact hu ⟨i.val, by omega⟩ ⟨k.val, hka⟩ (by simpa using hk) hks.2
@@ -134,21 +135,21 @@ theorem good_append {a m N : ℕ} {s : Finset ℕ} (hs : ∀ x ∈ s, x < a)
       exact hv _ _ (by simp; omega) (by simp)
 
 theorem mono_append {a m N : ℕ} (u : Fin a → Fin N) (v : Fin m → Fin N) :
-    mono (Fin.append u v) = mono u * mono v := by
+    mono (append u v) = mono u * mono v := by
   unfold mono
-  rw [Fin.prod_univ_add]
-  simp [Fin.append_left, Fin.append_right]
+  rw [prod_univ_add]
+  simp [append_left, append_right]
 
 theorem fill_split {a m N : ℕ} {s : Finset ℕ} (hs : ∀ x ∈ s, x < a) :
     Fill (a + m) N (insert a s) = Fill a N s * Fill m N ∅ := by
   classical
   unfold Fill
-  rw [← (Fin.appendEquiv a m).sum_comp, Fintype.sum_prod_type, Finset.sum_mul_sum]
+  rw [← (appendEquiv a m).sum_comp, sum_prod_type, Finset.sum_mul_sum]
   apply Finset.sum_congr rfl
   intro u _
   apply Finset.sum_congr rfl
   intro v _
-  show (if Good (a + m) (insert a s) (Fin.append u v) then mono (Fin.append u v) else 0) = _
+  show (if Good (a + m) (insert a s) (append u v) then mono (append u v) else 0) = _
   rw [mono_append]
   by_cases h1 : Good a s u <;> by_cases h2 : Good m ∅ v <;>
     simp [good_append hs, h1, h2]
@@ -157,26 +158,26 @@ theorem nextBd_split {a m : ℕ} {s : Finset ℕ} (hs : ∀ x ∈ s, x < a) (hm 
     {b : ℕ} (hb : b < a) : nextBd (a + m) (insert a s) b = nextBd a s b := by
   unfold nextBd
   have e : (insert a s).filter (fun c => b < c) = insert a (s.filter (fun c => b < c)) := by
-    rw [Finset.filter_insert, if_pos hb]
+    rw [filter_insert, if_pos hb]
   simp only [e]
-  rw [Finset.min'_insert _ _ (Finset.insert_nonempty _ _)]
+  rw [min'_insert _ _ (insert_nonempty _ _)]
   apply min_eq_right
-  have : (insert a (s.filter (fun c => b < c))).min' (Finset.insert_nonempty _ _) ≤ a :=
-    Finset.min'_le _ _ (Finset.mem_insert_self _ _)
+  have : (insert a (s.filter (fun c => b < c))).min' (insert_nonempty _ _) ≤ a :=
+    min'_le _ _ (mem_insert_self _ _)
   omega
 
 theorem hProd_split {a m N : ℕ} {s : Finset ℕ} (hs : ∀ x ∈ s, x < a) (ha : 0 < a) (hm : 0 < m) :
     hProd (a + m) N (insert a s) = hProd a N s * hsymm (Fin N) ℤ m := by
   unfold hProd
   have hnot : a ∉ insert 0 s := by
-    simp only [Finset.mem_insert, not_or]
+    simp only [mem_insert, not_or]
     exact ⟨by omega, fun h => by have := hs _ h; omega⟩
-  rw [Finset.insert_comm, Finset.prod_insert hnot, mul_comm]
+  rw [insert_comm, prod_insert hnot, mul_comm]
   congr 1
   · apply Finset.prod_congr rfl
     intro b hb
     have hb' : b < a := by
-      simp only [Finset.mem_insert] at hb
+      simp only [mem_insert] at hb
       rcases hb with hb | hb
       · omega
       · exact hs _ hb
@@ -185,7 +186,7 @@ theorem hProd_split {a m N : ℕ} {s : Finset ℕ} (hs : ∀ x ∈ s, x < a) (ha
   · unfold blockLen nextBd
     have e : (insert a s).filter (fun c => a < c) = ∅ := by
       ext c
-      simp only [Finset.mem_filter, Finset.mem_insert, Finset.notMem_empty, iff_false, not_and]
+      simp only [Finset.mem_filter, mem_insert, notMem_empty, iff_false, not_and]
       rintro (h | h)
       · omega
       · have := hs _ h; omega
@@ -194,17 +195,17 @@ theorem hProd_split {a m N : ℕ} {s : Finset ℕ} (hs : ∀ x ∈ s, x < a) (ha
 
 theorem fill_eq_hProd (N : ℕ) (T : Finset ℕ) :
     ∀ n, T ⊆ Finset.Ioo 0 n → Fill n N T = hProd n N T := by
-  refine Finset.induction_on_max
+  refine induction_on_max
     (motive := fun T => ∀ n, T ⊆ Finset.Ioo 0 n → Fill n N T = hProd n N T) T ?_ ?_
   · intro n _
     rw [fill_empty, hProd_empty]
   · intro a s hs ih n hT
-    have ha : a ∈ Finset.Ioo 0 n := hT (Finset.mem_insert_self _ _)
+    have ha : a ∈ Finset.Ioo 0 n := hT (mem_insert_self _ _)
     simp only [Finset.mem_Ioo] at ha
     obtain ⟨m, rfl⟩ : ∃ m, n = a + m := ⟨n - a, by omega⟩
     have hs' : s ⊆ Finset.Ioo 0 a := by
       intro x hx
-      have h1 := hT (Finset.mem_insert_of_mem hx)
+      have h1 := hT (mem_insert_of_mem hx)
       simp only [Finset.mem_Ioo] at h1 ⊢
       exact ⟨h1.1, hs x hx⟩
     rw [fill_split hs, ih a hs', fill_empty, hProd_split hs ha.1 (by omega)]
@@ -215,35 +216,35 @@ theorem ie_lemma {B D : Finset ℕ} (hBD : B ⊆ D) :
     (∑ T ∈ D.powerset, if B ⊆ T then (-1 : ℤ) ^ (D \ T).card else 0) =
       if B = D then 1 else 0 := by
   classical
-  rw [← Finset.sum_filter]
+  rw [← sum_filter]
   have : (∑ T ∈ D.powerset.filter (fun T => B ⊆ T), (-1 : ℤ) ^ (D \ T).card) =
       ∑ S ∈ (D \ B).powerset, (-1 : ℤ) ^ S.card := by
-    refine Finset.sum_bij' (fun T _ => D \ T) (fun S _ => D \ S) ?_ ?_ ?_ ?_ ?_
+    refine sum_bij' (fun T _ => D \ T) (fun S _ => D \ S) ?_ ?_ ?_ ?_ ?_
     · intro T hT
       simp only [Finset.mem_filter, Finset.mem_powerset] at hT
       simp only [Finset.mem_powerset]
-      exact Finset.sdiff_subset_sdiff (le_refl _) hT.2
+      exact sdiff_subset_sdiff (le_refl _) hT.2
     · intro S hS
       simp only [Finset.mem_powerset] at hS
       simp only [Finset.mem_filter, Finset.mem_powerset]
-      refine ⟨Finset.sdiff_subset, ?_⟩
+      refine ⟨sdiff_subset, ?_⟩
       intro x hx
-      rw [Finset.mem_sdiff]
+      rw [mem_sdiff]
       refine ⟨hBD hx, fun hxS => ?_⟩
       have := hS hxS
-      rw [Finset.mem_sdiff] at this
+      rw [mem_sdiff] at this
       exact this.2 hx
     · intro T hT
       simp only [Finset.mem_filter, Finset.mem_powerset] at hT
       exact Finset.sdiff_sdiff_eq_self hT.1
     · intro S hS
       simp only [Finset.mem_powerset] at hS
-      exact Finset.sdiff_sdiff_eq_self (le_trans hS Finset.sdiff_subset)
+      exact Finset.sdiff_sdiff_eq_self (le_trans hS sdiff_subset)
     · intro T _; rfl
-  rw [this, Finset.sum_powerset_neg_one_pow_card]
+  rw [this, sum_powerset_neg_one_pow_card]
   congr 1
   apply propext
-  rw [Finset.sdiff_eq_empty_iff_subset]
+  rw [sdiff_eq_empty_iff_subset]
   constructor
   · intro h; exact le_antisymm hBD h
   · intro h; rw [h]
@@ -337,8 +338,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_221966.main := by
     exact (fill_eq_hProd N T n (le_trans hT hD)).symm
   rw [Finset.sum_congr rfl (fun T hT => by rw [hfill T hT])]
   unfold Fill ribbon
-  simp only [Finset.mul_sum]
-  rw [Finset.sum_comm, Finset.sum_filter]
+  simp only [mul_sum]
+  rw [sum_comm, sum_filter]
   apply Finset.sum_congr rfl
   intro w _
   have hw := word_identity (N := N) hD w
@@ -348,5 +349,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_221966.main := by
           mono w := by
     intro T _
     split_ifs <;> simp
-  rw [Finset.sum_congr rfl e, ← Finset.sum_mul, ← Int.cast_sum, hw]
+  rw [Finset.sum_congr rfl e, ← sum_mul, ← cast_sum, hw]
   split_ifs <;> simp [mono]
