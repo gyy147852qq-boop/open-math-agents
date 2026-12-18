@@ -1,7 +1,8 @@
 import OMAReductions.R_Erdos687_erdos_687_parts_iii_R1_H2_R1_H2_R1
 import Mathlib
 
-open Finset Real Nat
+open Real
+open Finset Real
 
 
 -- Step Erdos687.erdos_687.parts.iii.R1.H2.R1.H2.R1.H1: hypothesis H1 of reduction Erdos687.erdos_687.parts.iii.R1.H2.R1.H2.R1
@@ -19,29 +20,29 @@ open Finset Real Nat
 open Real Finset
 
 namespace OMA.Mertens687
-lemma log_factorial_eq (n : ℕ) :
-    Real.log (n.factorial : ℝ) = ∑ m ∈ Ioc 0 n, Real.log m := by
+lemma zx (n : ℕ) :
+    log (n.factorial : ℝ) = ∑ m ∈ Ioc 0 n, log m := by
   induction n with
   | zero => simp
   | succ k ih =>
-    rw [factorial_succ, cast_mul, log_mul (by positivity) (by positivity), ih,
+    rw [Nat.factorial_succ, Nat.cast_mul, log_mul (by positivity) (by positivity), ih,
       sum_Ioc_succ_top (by omega)]
     push_cast
     ring
 
-lemma sum_floor_log_le (n : ℕ) :
-    ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n / p : ℕ) : ℝ) * Real.log p
-      ≤ Real.log (n.factorial : ℝ) := by
-  rw [log_factorial_eq]
+lemma zy (n : ℕ) :
+    ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n / p : ℕ) : ℝ) * log p
+      ≤ log (n.factorial : ℝ) := by
+  rw [zx]
   have key : ∀ m ∈ Ioc 0 n,
-      ∑ p ∈ ((range (n + 1)).filter Nat.Prime).filter (· ∣ m), Real.log p
-        ≤ Real.log m := by
+      ∑ p ∈ ((range (n + 1)).filter Nat.Prime).filter (· ∣ m), log p
+        ≤ log m := by
     intro m hm
     have hm0 : m ≠ 0 := by
       simp only [mem_Ioc] at hm
       omega
     rw [← ArithmeticFunction.vonMangoldt_sum]
-    calc ∑ p ∈ ((range (n + 1)).filter Nat.Prime).filter (· ∣ m), Real.log p
+    calc ∑ p ∈ ((range (n + 1)).filter Nat.Prime).filter (· ∣ m), log p
         = ∑ p ∈ ((range (n + 1)).filter Nat.Prime).filter (· ∣ m),
             ArithmeticFunction.vonMangoldt p := by
           apply sum_congr rfl
@@ -52,75 +53,75 @@ lemma sum_floor_log_le (n : ℕ) :
           apply sum_le_sum_of_subset_of_nonneg
           · intro p hp
             simp only [mem_filter, mem_range] at hp
-            simp only [mem_divisors]
+            simp only [Nat.mem_divisors]
             exact ⟨hp.2, hm0⟩
           · intro i _ _
             exact ArithmeticFunction.vonMangoldt_nonneg
-  calc ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n / p : ℕ) : ℝ) * Real.log p
+  calc ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n / p : ℕ) : ℝ) * log p
       = ∑ m ∈ Ioc 0 n,
-          ∑ p ∈ ((range (n + 1)).filter Nat.Prime).filter (· ∣ m), Real.log p := by
+          ∑ p ∈ ((range (n + 1)).filter Nat.Prime).filter (· ∣ m), log p := by
         simp_rw [sum_filter (s := (range (n + 1)).filter Nat.Prime)]
         rw [sum_comm]
         apply sum_congr rfl
         intro p _
-        rw [← sum_filter, sum_const, nsmul_eq_mul, Ioc_filter_dvd_card_eq_div]
-    _ ≤ ∑ m ∈ Ioc 0 n, Real.log m := sum_le_sum key
+        rw [← sum_filter, sum_const, nsmul_eq_mul, Nat.Ioc_filter_dvd_card_eq_div]
+    _ ≤ ∑ m ∈ Ioc 0 n, log m := sum_le_sum key
 
-lemma theta_le (n : ℕ) :
-    ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p ≤ Real.log 4 * n := by
-  have h1 := Chebyshev.theta_le_log4_mul_x (x := (n : ℝ)) (cast_nonneg n)
+lemma zt (n : ℕ) :
+    ∑ p ∈ (range (n + 1)).filter Nat.Prime, log p ≤ log 4 * n := by
+  have h1 := Chebyshev.theta_le_log4_mul_x (x := (n : ℝ)) (Nat.cast_nonneg n)
   rw [Chebyshev.theta_eq_sum_primesLE_log] at h1
   exact h1
 
-lemma A_le (n : ℕ) (hn : 1 ≤ n) :
-    ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p / p
-      ≤ Real.log n + Real.log 4 := by
-  have h1 := sum_floor_log_le n
-  have h2 : Real.log (n.factorial : ℝ) ≤ n * Real.log n := by
-    have hle := factorial_le_pow n
-    have hpos : (0 : ℝ) < n.factorial := by exact_mod_cast factorial_pos n
-    calc Real.log (n.factorial : ℝ) ≤ Real.log ((n : ℝ) ^ n) := by
+lemma zr (n : ℕ) (hn : 1 ≤ n) :
+    ∑ p ∈ (range (n + 1)).filter Nat.Prime, log p / p
+      ≤ log n + log 4 := by
+  have h1 := zy n
+  have h2 : log (n.factorial : ℝ) ≤ n * log n := by
+    have hle := Nat.factorial_le_pow n
+    have hpos : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+    calc log (n.factorial : ℝ) ≤ log ((n : ℝ) ^ n) := by
           apply log_le_log hpos
           exact_mod_cast hle
-      _ = n * Real.log n := by rw [Real.log_pow]
-  have h3 := theta_le n
-  have h4 : ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n : ℝ) / p - 1) * Real.log p
-      ≤ ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n / p : ℕ) : ℝ) * Real.log p := by
+      _ = n * log n := by rw [Real.log_pow]
+  have h3 := zt n
+  have h4 : ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n : ℝ) / p - 1) * log p
+      ≤ ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n / p : ℕ) : ℝ) * log p := by
     apply sum_le_sum
     intro p hp
     have hp' : p.Prime := (mem_filter.mp hp).2
-    have hlog : 0 ≤ Real.log p := log_nonneg (by exact_mod_cast hp'.one_lt.le)
+    have hlog : 0 ≤ log p := log_nonneg (by exact_mod_cast hp'.one_lt.le)
     apply mul_le_mul_of_nonneg_right _ hlog
     have hp0 : (0 : ℝ) < p := by exact_mod_cast hp'.pos
     rw [div_sub_one hp0.ne', div_le_iff₀ hp0]
-    have hdm := div_add_mod n p
-    have hmod := mod_lt n hp'.pos
+    have hdm := Nat.div_add_mod n p
+    have hmod := Nat.mod_lt n hp'.pos
     have e1 : (n : ℝ) = p * (n / p : ℕ) + (n % p : ℕ) := by exact_mod_cast hdm.symm
     have e2 : ((n % p : ℕ) : ℝ) < p := by exact_mod_cast hmod
     nlinarith
-  have h5 : ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n : ℝ) / p - 1) * Real.log p
-      = n * ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p / p
-        - ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p := by
+  have h5 : ∑ p ∈ (range (n + 1)).filter Nat.Prime, ((n : ℝ) / p - 1) * log p
+      = n * ∑ p ∈ (range (n + 1)).filter Nat.Prime, log p / p
+        - ∑ p ∈ (range (n + 1)).filter Nat.Prime, log p := by
     rw [mul_sum, ← sum_sub_distrib]
     apply sum_congr rfl
     intro p _
     ring
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h6 : (n : ℝ) * ∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p / p
-      ≤ n * (Real.log n + Real.log 4) := by nlinarith
+  have h6 : (n : ℝ) * ∑ p ∈ (range (n + 1)).filter Nat.Prime, log p / p
+      ≤ n * (log n + log 4) := by nlinarith
   exact le_of_mul_le_mul_left h6 hn'
 
-lemma filter_succ (n : ℕ) :
+lemma zv (n : ℕ) :
     (range (n + 1 + 1)).filter Nat.Prime
       = if (n + 1).Prime then insert (n + 1) ((range (n + 1)).filter Nat.Prime)
         else (range (n + 1)).filter Nat.Prime := by
   rw [range_add_one (n := n + 1), filter_insert]
 
-lemma not_mem_filter (n : ℕ) : n + 1 ∉ (range (n + 1)).filter Nat.Prime := by
+lemma zz (n : ℕ) : n + 1 ∉ (range (n + 1)).filter Nat.Prime := by
   simp
 
-lemma step_bound (n : ℕ) (hn : 1 ≤ n) :
-    -Real.log (1 - ((n + 1 : ℕ) : ℝ)⁻¹) - 1 / ((n + 1 : ℕ) : ℝ) ≤ 1 / (n : ℝ) - 1 / (n + 1 : ℝ) := by
+lemma zu (n : ℕ) (hn : 1 ≤ n) :
+    -log (1 - ((n + 1 : ℕ) : ℝ)⁻¹) - 1 / ((n + 1 : ℕ) : ℝ) ≤ 1 / (n : ℝ) - 1 / (n + 1 : ℝ) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   push_cast
   have e : (1 : ℝ) - ((n : ℝ) + 1)⁻¹ = n / (n + 1) := by field_simp; ring
@@ -133,47 +134,47 @@ lemma step_bound (n : ℕ) (hn : 1 ≤ n) :
   rw [e2] at h
   linarith
 
-lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
-    ∑ p ∈ (range (n + 1)).filter Nat.Prime, -Real.log (1 - (p : ℝ)⁻¹)
-      - (∑ p ∈ (range (n + 1)).filter Nat.Prime, Real.log p / p) / Real.log n
-      ≤ Real.log (Real.log n) - Real.log (Real.log 2) + Real.log 4 / Real.log 2
-        - Real.log 4 / Real.log n + 1 - 1 / n := by
-  induction n, hn using le_induction with
+lemma zs (n : ℕ) (hn : 2 ≤ n) :
+    ∑ p ∈ (range (n + 1)).filter Nat.Prime, -log (1 - (p : ℝ)⁻¹)
+      - (∑ p ∈ (range (n + 1)).filter Nat.Prime, log p / p) / log n
+      ≤ log (log n) - log (log 2) + log 4 / log 2
+        - log 4 / log n + 1 - 1 / n := by
+  induction n, hn using Nat.le_induction with
   | base =>
     have hP : (range (2 + 1)).filter Nat.Prime = {2} := by decide
     rw [hP, sum_singleton, sum_singleton]
-    have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    have hlt : Real.log 2 < 1 := by
+    have hl2 : 0 < log 2 := log_pos (by norm_num)
+    have hlt : log 2 < 1 := by
       have := log_two_lt_d9
       linarith
     push_cast
     have e1 : (1 : ℝ) - (2 : ℝ)⁻¹ = (2 : ℝ)⁻¹ := by norm_num
     rw [e1, log_inv]
-    have e2 : Real.log 2 / 2 / Real.log 2 = 1 / 2 := by field_simp
+    have e2 : log 2 / 2 / log 2 = 1 / 2 := by field_simp
     rw [e2]
     linarith
   | succ n hn ih =>
     set S := (range (n + 1)).filter Nat.Prime with hS
     have hn1 : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
-    have hL : 0 < Real.log n := Real.log_pos hn1
-    have hL' : 0 < Real.log ((n : ℝ) + 1) := Real.log_pos (by linarith)
-    have hLL : Real.log n < Real.log ((n : ℝ) + 1) := log_lt_log (by linarith) (by linarith)
-    have hA := A_le n (by omega)
-    have hA0 : 0 ≤ ∑ p ∈ S, Real.log p / p := by
+    have hL : 0 < log n := log_pos hn1
+    have hL' : 0 < log ((n : ℝ) + 1) := log_pos (by linarith)
+    have hLL : log n < log ((n : ℝ) + 1) := log_lt_log (by linarith) (by linarith)
+    have hA := zr n (by omega)
+    have hA0 : 0 ≤ ∑ p ∈ S, log p / p := by
       apply sum_nonneg
       intro p hp
       have hp' : p.Prime := (mem_filter.mp hp).2
-      exact div_nonneg (log_nonneg (by exact_mod_cast hp'.one_lt.le)) (cast_nonneg p)
+      exact div_nonneg (log_nonneg (by exact_mod_cast hp'.one_lt.le)) (Nat.cast_nonneg p)
     -- the increment
-    have hinc : ∑ p ∈ (range (n + 1 + 1)).filter Nat.Prime, -Real.log (1 - (p : ℝ)⁻¹)
-        - (∑ p ∈ (range (n + 1 + 1)).filter Nat.Prime, Real.log p / p) / Real.log ((n : ℝ) + 1)
-        ≤ ∑ p ∈ S, -Real.log (1 - (p : ℝ)⁻¹) - (∑ p ∈ S, Real.log p / p) / Real.log ((n : ℝ) + 1)
+    have hinc : ∑ p ∈ (range (n + 1 + 1)).filter Nat.Prime, -log (1 - (p : ℝ)⁻¹)
+        - (∑ p ∈ (range (n + 1 + 1)).filter Nat.Prime, log p / p) / log ((n : ℝ) + 1)
+        ≤ ∑ p ∈ S, -log (1 - (p : ℝ)⁻¹) - (∑ p ∈ S, log p / p) / log ((n : ℝ) + 1)
           + (1 / (n : ℝ) - 1 / (n + 1 : ℝ)) := by
-      rw [filter_succ]
+      rw [zv]
       split_ifs with hpr
-      · rw [sum_insert (not_mem_filter n), sum_insert (not_mem_filter n)]
-        have hsb := step_bound n (by omega)
-        have e : Real.log (((n + 1 : ℕ) : ℝ)) / ((n + 1 : ℕ) : ℝ) / Real.log ((n : ℝ) + 1)
+      · rw [sum_insert (zz n), sum_insert (zz n)]
+        have hsb := zu n (by omega)
+        have e : log (((n + 1 : ℕ) : ℝ)) / ((n + 1 : ℕ) : ℝ) / log ((n : ℝ) + 1)
             = 1 / ((n + 1 : ℕ) : ℝ) := by
           push_cast
           field_simp
@@ -184,53 +185,53 @@ lemma main_ind (n : ℕ) (hn : 2 ≤ n) :
           apply div_nonneg <;> nlinarith
         linarith
     -- the change of logarithm in the denominator
-    have hden : (∑ p ∈ S, Real.log p / p) / Real.log n - (∑ p ∈ S, Real.log p / p) / Real.log ((n : ℝ) + 1)
-        ≤ Real.log (Real.log ((n : ℝ) + 1)) - Real.log (Real.log n)
-          + Real.log 4 / Real.log n - Real.log 4 / Real.log ((n : ℝ) + 1) := by
-      have hd : 0 ≤ 1 / Real.log n - 1 / Real.log ((n : ℝ) + 1) := by
+    have hden : (∑ p ∈ S, log p / p) / log n - (∑ p ∈ S, log p / p) / log ((n : ℝ) + 1)
+        ≤ log (log ((n : ℝ) + 1)) - log (log n)
+          + log 4 / log n - log 4 / log ((n : ℝ) + 1) := by
+      have hd : 0 ≤ 1 / log n - 1 / log ((n : ℝ) + 1) := by
         rw [div_sub_div _ _ hL.ne' hL'.ne']
         apply div_nonneg <;> nlinarith
-      have h1 : (∑ p ∈ S, Real.log p / p) * (1 / Real.log n - 1 / Real.log ((n : ℝ) + 1))
-          ≤ (Real.log n + Real.log 4) * (1 / Real.log n - 1 / Real.log ((n : ℝ) + 1)) :=
+      have h1 : (∑ p ∈ S, log p / p) * (1 / log n - 1 / log ((n : ℝ) + 1))
+          ≤ (log n + log 4) * (1 / log n - 1 / log ((n : ℝ) + 1)) :=
         mul_le_mul_of_nonneg_right hA hd
-      have h2 : 1 - (Real.log ((n : ℝ) + 1) / Real.log n)⁻¹ ≤ Real.log (Real.log ((n : ℝ) + 1) / Real.log n) :=
+      have h2 : 1 - (log ((n : ℝ) + 1) / log n)⁻¹ ≤ log (log ((n : ℝ) + 1) / log n) :=
         one_sub_inv_le_log_of_pos (by positivity)
       rw [log_div hL'.ne' hL.ne', inv_div] at h2
-      have e3 : (Real.log n + Real.log 4) * (1 / Real.log n - 1 / Real.log ((n : ℝ) + 1))
-          = (1 - Real.log n / Real.log ((n : ℝ) + 1)) + (Real.log 4 / Real.log n - Real.log 4 / Real.log ((n : ℝ) + 1)) := by
+      have e3 : (log n + log 4) * (1 / log n - 1 / log ((n : ℝ) + 1))
+          = (1 - log n / log ((n : ℝ) + 1)) + (log 4 / log n - log 4 / log ((n : ℝ) + 1)) := by
         field_simp
-      have e4 : (∑ p ∈ S, Real.log p / p) / Real.log n - (∑ p ∈ S, Real.log p / p) / Real.log ((n : ℝ) + 1)
-          = (∑ p ∈ S, Real.log p / p) * (1 / Real.log n - 1 / Real.log ((n : ℝ) + 1)) := by ring
+      have e4 : (∑ p ∈ S, log p / p) / log n - (∑ p ∈ S, log p / p) / log ((n : ℝ) + 1)
+          = (∑ p ∈ S, log p / p) * (1 / log n - 1 / log ((n : ℝ) + 1)) := by ring
       rw [e4]
       linarith
     push_cast
     linarith
 
-theorem mertens_lower : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ x : ℕ, 2 ≤ x →
-    c₀ / Real.log (x : ℝ) ≤
+theorem zw : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ x : ℕ, 2 ≤ x →
+    c₀ / log (x : ℝ) ≤
       ∏ p ∈ (range (x + 1)).filter Nat.Prime, (1 - (p : ℝ)⁻¹) := by
-  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hK : 0 ≤ Real.log 4 := log_nonneg (by norm_num)
-  refine ⟨exp (-(1 + Real.log 4 / Real.log 2
-    + (-Real.log (Real.log 2) + Real.log 4 / Real.log 2 + 1))), exp_pos _, ?_⟩
+  have hl2 : 0 < log 2 := log_pos (by norm_num)
+  have hK : 0 ≤ log 4 := log_nonneg (by norm_num)
+  refine ⟨exp (-(1 + log 4 / log 2
+    + (-log (log 2) + log 4 / log 2 + 1))), exp_pos _, ?_⟩
   intro x hx
   have hx1 : (1 : ℝ) < x := by exact_mod_cast (by omega : 1 < x)
-  have hL : 0 < Real.log x := Real.log_pos hx1
-  have hind := main_ind x hx
-  have hA := A_le x (by omega)
-  have hL2 : Real.log 2 ≤ Real.log x := log_le_log (by norm_num) (by exact_mod_cast hx)
-  have hAdiv : (∑ p ∈ (range (x + 1)).filter Nat.Prime, Real.log p / p) / Real.log x
-      ≤ 1 + Real.log 4 / Real.log 2 := by
+  have hL : 0 < log x := log_pos hx1
+  have hind := zs x hx
+  have hA := zr x (by omega)
+  have hL2 : log 2 ≤ log x := log_le_log (by norm_num) (by exact_mod_cast hx)
+  have hAdiv : (∑ p ∈ (range (x + 1)).filter Nat.Prime, log p / p) / log x
+      ≤ 1 + log 4 / log 2 := by
     rw [div_le_iff₀ hL]
-    have h1 : Real.log 4 ≤ Real.log 4 / Real.log 2 * Real.log x := by
+    have h1 : log 4 ≤ log 4 / log 2 * log x := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       nlinarith
     nlinarith
-  have h4 : 0 ≤ Real.log 4 / Real.log x := div_nonneg hK hL.le
+  have h4 : 0 ≤ log 4 / log x := div_nonneg hK hL.le
   have h5 : 0 ≤ 1 / (x : ℝ) := by positivity
-  have hG : ∑ p ∈ (range (x + 1)).filter Nat.Prime, -Real.log (1 - (p : ℝ)⁻¹)
-      ≤ Real.log (Real.log x) + (1 + Real.log 4 / Real.log 2
-        + (-Real.log (Real.log 2) + Real.log 4 / Real.log 2 + 1)) := by
+  have hG : ∑ p ∈ (range (x + 1)).filter Nat.Prime, -log (1 - (p : ℝ)⁻¹)
+      ≤ log (log x) + (1 + log 4 / log 2
+        + (-log (log 2) + log 4 / log 2 + 1)) := by
     linarith
   have hfac_pos : ∀ p ∈ (range (x + 1)).filter Nat.Prime, (0 : ℝ) < 1 - (p : ℝ)⁻¹ := by
     intro p hp
@@ -240,8 +241,8 @@ theorem mertens_lower : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ x : ℕ, 2 ≤ x →
     linarith
   have hprod_pos : 0 < ∏ p ∈ (range (x + 1)).filter Nat.Prime, (1 - (p : ℝ)⁻¹) :=
     prod_pos hfac_pos
-  have hlogprod : Real.log (∏ p ∈ (range (x + 1)).filter Nat.Prime, (1 - (p : ℝ)⁻¹))
-      = -∑ p ∈ (range (x + 1)).filter Nat.Prime, -Real.log (1 - (p : ℝ)⁻¹) := by
+  have hlogprod : log (∏ p ∈ (range (x + 1)).filter Nat.Prime, (1 - (p : ℝ)⁻¹))
+      = -∑ p ∈ (range (x + 1)).filter Nat.Prime, -log (1 - (p : ℝ)⁻¹) := by
     rw [log_prod (fun p hp => (hfac_pos p hp).ne'), sum_neg_distrib, neg_neg]
   rw [← log_le_log_iff (div_pos (exp_pos _) hL) hprod_pos, hlogprod,
     log_div (exp_pos _).ne' hL.ne', log_exp]
@@ -251,4 +252,4 @@ end OMA.Mertens687
 
 theorem OMA.solution : OMA.R_Erdos687_erdos_687_parts_iii_R1_H2_R1_H2_R1.H1 := by
   unfold OMA.R_Erdos687_erdos_687_parts_iii_R1_H2_R1_H2_R1.H1
-  exact OMA.Mertens687.mertens_lower
+  exact OMA.Mertens687.zw
