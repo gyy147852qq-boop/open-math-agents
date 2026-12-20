@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a366063
 
+open Nat Finset Multiset Function Set
 -- Problem: A366063: Irregular triangle read by rows: T(n,k) is the number of partitions of n that have depth k.
 -- Upstream: formal-conjectures statements/oeis-a366063.lean:0 (declaration OMA.S_oeis_a366063.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -19,16 +20,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
       ∃ x, 2 ≤ t.count x ∧ t.count x * x = y := by
     intro t y hy
     have hcount : (f t).count y = (t.toFinset.filter (fun x => y = t.count x * x)).card :=
-      Multiset.count_map _ _ _
+      count_map _ _ _
     rw [hcount] at hy
-    obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hy
+    obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.mp hy
     rw [Finset.mem_filter, Multiset.mem_toFinset] at ha hb
     by_cases hc : 2 ≤ t.count a
     · exact ⟨a, hc, ha.2.symm⟩
     · refine ⟨b, ?_, hb.2.symm⟩
       by_contra hb'
-      have ha0 := Multiset.count_pos.mpr ha.1
-      have hb0 := Multiset.count_pos.mpr hb.1
+      have ha0 := count_pos.mpr ha.1
+      have hb0 := count_pos.mpr hb.1
       obtain ⟨hca, hcb⟩ : t.count a = 1 ∧ t.count b = 1 := by omega
       exact hab (by simpa only [hca, hcb, one_mul] using ha.2.symm.trans hb.2)
   -- every repeated part of c(j,s) is at least 2^j
@@ -42,28 +43,28 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
         have e0 : f^[0] s = s := rfl
         rw [e0] at hy
         omega
-      have hy0 := hs y (Multiset.count_pos.mp hpos)
+      have hy0 := hs y (count_pos.mp hpos)
       rw [pow_zero]
       omega
     | succ j ih =>
       intro y hy
-      rw [Function.iterate_succ_apply'] at hy
+      rw [iterate_succ_apply'] at hy
       obtain ⟨x, hx2, hxy⟩ := Fstep _ y hy
       have hx := ih x hx2
-      have h1 : 2 * x ≤ (f^[j] s).count x * x := Nat.mul_le_mul_right x hx2
+      have h1 : 2 * x ≤ (f^[j] s).count x * x := mul_le_mul_right x hx2
       rw [pow_succ]
       omega
   -- f keeps the sum
   have Fsum : ∀ t : Multiset ℕ, (f t).sum = t.sum := by
     intro t
     unfold f
-    rw [← Finset.sum_eq_multiset_sum, Finset.sum_multiset_count t]
+    rw [← sum_eq_multiset_sum, sum_multiset_count t]
     simp only [smul_eq_mul]
   have Isum : ∀ (t : Multiset ℕ) (j : ℕ), (f^[j] t).sum = t.sum := by
     intro t j
     induction j with
     | zero => rfl
-    | succ j ih => rw [Function.iterate_succ_apply', Fsum, ih]
+    | succ j ih => rw [iterate_succ_apply', Fsum, ih]
   -- the lower bound
   have Lower : ∀ d n : ℕ, 1 ≤ n → n < 2 ^ d → ∀ P : Nat.Partition n, ¬ HasDepth P.parts d := by
     intro d n hn hlt P hP
@@ -74,21 +75,21 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
     | succ e =>
       obtain ⟨-, hP2⟩ := hP
       have hnd : ¬ (f^[e] P.parts).Nodup := hP2 e (by omega)
-      rw [Multiset.nodup_iff_count_le_one] at hnd
+      rw [nodup_iff_count_le_one] at hnd
       simp only [not_forall, not_le] at hnd
       obtain ⟨y, hy⟩ := hnd
       have hy2 : 2 ≤ (f^[e] P.parts).count y := by omega
       have hky := Key P.parts (fun x hx => P.parts_pos hx) e y hy2
-      have hrep : Multiset.replicate 2 y ≤ f^[e] P.parts := Multiset.le_count_iff_replicate_le.mp hy2
+      have hrep : replicate 2 y ≤ f^[e] P.parts := le_count_iff_replicate_le.mp hy2
       obtain ⟨u, hu⟩ := Multiset.le_iff_exists_add.mp hrep
       have hs : (f^[e] P.parts).sum = n := by rw [Isum, P.parts_sum]
-      rw [hu, Multiset.sum_add, Multiset.sum_replicate, smul_eq_mul] at hs
+      rw [hu, sum_add, sum_replicate, smul_eq_mul] at hs
       rw [pow_succ] at hlt
       omega
   -- the witnesses
   obtain ⟨U, hU0, hUs⟩ : ∃ U : ℕ → Multiset ℕ, U 0 = 0 ∧
       ∀ k, U (k + 1) = 2 ::ₘ (U k).map (fun x => 2 * x) :=
-    ⟨fun k => Nat.rec (motive := fun _ => Multiset ℕ) 0
+    ⟨fun k => rec (motive := fun _ => Multiset ℕ) 0
       (fun _ u => 2 ::ₘ u.map (fun x => 2 * x)) k, rfl, fun k => rfl⟩
   have Uge : ∀ k, ∀ x ∈ U k, 2 ≤ x := by
     intro k
@@ -99,24 +100,24 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
       rw [hUs k, Multiset.mem_cons] at hx
       rcases hx with hx | hx
       · omega
-      · obtain ⟨z, hz, hzx⟩ := Multiset.mem_map.mp hx
+      · obtain ⟨z, hz, hzx⟩ := mem_map.mp hx
         have hzx' : 2 * z = x := hzx
         have := ih z hz
         omega
-  have hinj2 : Function.Injective (fun x : ℕ => 2 * x) := mul_right_injective₀ two_ne_zero
+  have hinj2 : Injective (fun x : ℕ => 2 * x) := mul_right_injective₀ two_ne_zero
   have Unodup : ∀ k, (U k).Nodup := by
     intro k
     induction k with
     | zero => simp [hU0]
     | succ k ih =>
       rw [hUs k]
-      apply Multiset.Nodup.cons
+      apply Nodup.cons
       · intro h2
-        obtain ⟨z, hz, hz2⟩ := Multiset.mem_map.mp h2
+        obtain ⟨z, hz, hz2⟩ := mem_map.mp h2
         have hz2' : 2 * z = 2 := hz2
         have := Uge k z hz
         omega
-      · exact (Multiset.nodup_map_iff_of_injective hinj2).mpr ih
+      · exact (nodup_map_iff_of_injective hinj2).mpr ih
   have hmap : ∀ s : Multiset ℕ, (s.map (fun x => 2 * x)).sum = 2 * s.sum := by
     intro s
     induction s using Multiset.induction_on with
@@ -139,23 +140,23 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
       rw [Multiset.mem_toFinset]
       exact h1V
     have hc1 : (1 ::ₘ 1 ::ₘ V).count 1 = 2 := by
-      have h0 := Multiset.count_eq_zero.mpr h1V
-      rw [Multiset.count_cons_self, Multiset.count_cons_self]
+      have h0 := count_eq_zero.mpr h1V
+      rw [count_cons_self, count_cons_self]
       omega
     have hcx : ∀ x ∈ V, (1 ::ₘ 1 ::ₘ V).count x = 1 := by
       intro x hx
       have hx1 : x ≠ 1 := fun h => by
         have := hV x hx
         omega
-      rw [Multiset.count_cons_of_ne hx1, Multiset.count_cons_of_ne hx1,
-        Multiset.count_eq_one_of_mem hVn hx]
+      rw [count_cons_of_ne hx1, count_cons_of_ne hx1,
+        count_eq_one_of_mem hVn hx]
     unfold f
-    rw [Multiset.toFinset_cons, Multiset.toFinset_cons,
-      Finset.insert_eq_of_mem (Finset.mem_insert_self (1 : ℕ) _), Finset.insert_val_of_notMem h1V',
-      Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hVn, Multiset.map_cons, hc1, mul_one]
+    rw [toFinset_cons, toFinset_cons,
+      Finset.insert_eq_of_mem (mem_insert_self (1 : ℕ) _), insert_val_of_notMem h1V',
+      toFinset_val, dedup_eq_self.mpr hVn, Multiset.map_cons, hc1, mul_one]
     congr 1
-    conv_rhs => rw [← Multiset.map_id' V]
-    apply Multiset.map_congr rfl
+    conv_rhs => rw [← map_id' V]
+    apply map_congr rfl
     intro x hx
     show (1 ::ₘ 1 ::ₘ V).count x * x = x
     rw [hcx x hx, one_mul]
@@ -163,17 +164,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
   have F3 : ∀ (c : ℕ) (s : Multiset ℕ), 0 < c →
       f (s.map (fun x => c * x)) = (f s).map (fun x => c * x) := by
     intro c s hc
-    have hinj : Function.Injective (fun x : ℕ => c * x) :=
+    have hinj : Injective (fun x : ℕ => c * x) :=
       fun a b h => Nat.eq_of_mul_eq_mul_left hc h
-    have hinjOn : Set.InjOn (fun x : ℕ => c * x) (s.toFinset : Set ℕ) :=
+    have hinjOn : InjOn (fun x : ℕ => c * x) (s.toFinset : Set ℕ) :=
       fun a _ b _ h => hinj h
     unfold f
-    rw [Multiset.toFinset_map, Finset.image_val_of_injOn hinjOn,
+    rw [toFinset_map, image_val_of_injOn hinjOn,
       Multiset.map_map, Multiset.map_map]
-    apply Multiset.map_congr rfl
+    apply map_congr rfl
     intro x _
     show (s.map (fun x => c * x)).count (c * x) * (c * x) = c * (s.count x * x)
-    rw [Multiset.count_map_eq_count' _ _ hinj x]
+    rw [count_map_eq_count' _ _ hinj x]
     ring
   have mm : ∀ (a b : ℕ) (s : Multiset ℕ),
       (s.map (fun x => b * x)).map (fun x => a * x) = s.map (fun x => a * b * x) := by
@@ -189,17 +190,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
     obtain ⟨h1, h2⟩ := hd
     unfold HasDepth
     refine ⟨?_, ?_⟩
-    · rw [Function.iterate_succ_apply]
+    · rw [iterate_succ_apply]
       exact h1
     · intro j hj
       cases j with
       | zero => exact hs
       | succ i =>
-        rw [Function.iterate_succ_apply]
+        rw [iterate_succ_apply]
         exact h2 i (by omega)
   have nd : ∀ (c : ℕ) V, ¬ ((1 ::ₘ 1 ::ₘ V).map (fun x => c * x)).Nodup := fun c V h => by
     rw [Multiset.map_cons] at h
-    exact (Multiset.nodup_cons.mp h).1 (by simp)
+    exact (nodup_cons.mp h).1 (by simp)
   have Ddepth : ∀ k (c : ℕ), 0 < c →
       HasDepth ((1 ::ₘ 1 ::ₘ U k).map (fun x => c * x)) (k + 1) := by
     intro k
@@ -209,7 +210,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
       apply Dstep _ _ (nd c _)
       rw [F3 c _ hc, F2 (U 0) (Unodup 0) (Uge 0), hU0]
       unfold HasDepth
-      refine ⟨?_, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
+      refine ⟨?_, fun j hj => absurd hj (not_lt_zero j)⟩
       simp
     | succ k ih =>
       intro c hc
@@ -227,7 +228,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a366063.main := by
     | zero =>
       refine ⟨⟨{1}, by simp, by simp⟩, ?_⟩
       unfold HasDepth
-      refine ⟨?_, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
+      refine ⟨?_, fun j hj => absurd hj (not_lt_zero j)⟩
       simp
     | succ k =>
       have hpos : ∀ {i : ℕ}, i ∈ 1 ::ₘ 1 ::ₘ U k → 0 < i := by
