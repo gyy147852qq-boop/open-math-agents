@@ -1,33 +1,35 @@
 import OMAReductions.R_Erdos101_erdos_101_R9_H2_R4_H3_R1
 import Mathlib
+
+open Finset Multiset Set Fin Matrix Polynomial
 namespace OMAProof79870H1
 open EuclideanGeometry
 open scoped Classical
 theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
   intro V W hV0 hVprop hcap hW hWprop
   classical
-  have hpv : ∀ v ∈ V, (Polynomial.C (v 0) + Polynomial.C (v 1) * Polynomial.X +
-      Polynomial.C (v 2) * Polynomial.X ^ 2 : Polynomial ℝ) ≠ 0 := by
+  have hpv : ∀ v ∈ V, (C (v 0) + C (v 1) * X +
+      C (v 2) * X ^ 2 : Polynomial ℝ) ≠ 0 := by
     intro v hv h
     apply hV0 v hv
-    have h0 := congrArg (fun p => Polynomial.coeff p 0) h
-    have h1 := congrArg (fun p => Polynomial.coeff p 1) h
-    have h2 := congrArg (fun p => Polynomial.coeff p 2) h
-    simp [Polynomial.coeff_X, Polynomial.coeff_C, Polynomial.coeff_X_pow] at h0 h1 h2
+    have h0 := congrArg (fun p => coeff p 0) h
+    have h1 := congrArg (fun p => coeff p 1) h
+    have h2 := congrArg (fun p => coeff p 2) h
+    simp [coeff_X, coeff_C, coeff_X_pow] at h0 h1 h2
     funext i; fin_cases i <;> simp [h0, h1, h2]
   obtain ⟨t, ht⟩ := Infinite.exists_notMem_finset
-    (V.biUnion (fun v => (Polynomial.C (v 0) + Polynomial.C (v 1) * Polynomial.X +
-      Polynomial.C (v 2) * Polynomial.X ^ 2 : Polynomial ℝ).roots.toFinset) ∪
+    (V.biUnion (fun v => (C (v 0) + C (v 1) * X +
+      C (v 2) * X ^ 2 : Polynomial ℝ).roots.toFinset) ∪
      W.image (fun w => w 1 / w 0))
   obtain ⟨A, hAd⟩ : ∃ A : (Fin 3 → ℝ) → ℝ, ∀ v, A v = v 0 + t * v 1 + t ^ 2 * v 2 :=
     ⟨_, fun _ => rfl⟩
   have hA : ∀ v ∈ V, A v ≠ 0 := by
     intro v hv h
     apply ht
-    refine Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨v, hv, ?_⟩)
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots (hpv v hv), Polynomial.IsRoot.def]
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-      Polynomial.eval_pow]
+    refine mem_union_left _ (mem_biUnion.mpr ⟨v, hv, ?_⟩)
+    rw [Multiset.mem_toFinset, mem_roots (hpv v hv), IsRoot.def]
+    simp only [eval_add, eval_mul, eval_C, eval_X,
+      eval_pow]
     rw [hAd] at h
     linear_combination h
   have hab : ∀ w ∈ W, w 1 - t * w 0 ≠ 0 ∨ w 2 - t ^ 2 * w 0 ≠ 0 := by
@@ -43,7 +45,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
       · show w 1 = 0; linarith
       · show w 2 = 0; linarith
     · apply ht
-      refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨w, hw, ?_⟩)
+      refine mem_union_right _ (Finset.mem_image.mpr ⟨w, hw, ?_⟩)
       field_simp
       linarith
   have chart : ∀ u ∈ V, ∀ v ∈ V, u 1 / A u = v 1 / A v → u 2 / A u = v 2 / A v → u = v := by
@@ -56,10 +58,10 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [div_mul_eq_mul_div, eq_div_iff hAv]
     fin_cases i
-    · simp only [Fin.zero_eta]
+    · simp only [zero_eta]
       rw [hAd, hAd] at *
       linear_combination (-t) * h0 + (-t ^ 2) * h1
-    · simp only [Fin.mk_one]; linear_combination h0
+    · simp only [mk_one]; linear_combination h0
     · show u 2 * A v = A u * v 2; linear_combination h1
   obtain ⟨s, hs⟩ := Infinite.exists_notMem_finset
     (((V ×ˢ V).filter (fun p : (Fin 3 → ℝ) × (Fin 3 → ℝ) =>
@@ -74,13 +76,13 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
     · rw [ha, zero_mul, sub_zero] at h
       exact ((hab w hw).resolve_left (not_not.mpr ha)) h
     · apply hs
-      refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨w, Finset.mem_filter.mpr ⟨hw, ha⟩, ?_⟩)
+      refine mem_union_right _ (Finset.mem_image.mpr ⟨w, Finset.mem_filter.mpr ⟨hw, ha⟩, ?_⟩)
       rw [div_eq_iff ha]; linarith
   let F : (Fin 3 → ℝ) → ℝ × ℝ := fun v => (v 1 / A v + s * (v 2 / A v), v 2 / A v)
   let G : (Fin 3 → ℝ) → ℝ × ℝ := fun w =>
     (-(w 1 - t * w 0) / ((w 2 - t ^ 2 * w 0) - (w 1 - t * w 0) * s),
      -(w 0) / ((w 2 - t ^ 2 * w 0) - (w 1 - t * w 0) * s))
-  have injF : Set.InjOn F (V : Set (Fin 3 → ℝ)) := by
+  have injF : InjOn F (V : Set (Fin 3 → ℝ)) := by
     intro u hu v hv he
     simp only [F, Prod.mk.injEq] at he
     obtain ⟨h1, h2⟩ := he
@@ -108,7 +110,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
     · intro h
       have h0 : (G w).1 * (F v).1 + (G w).2 - (F v).2 = 0 := by rw [e, h]; simp
       linarith
-  have injG : Set.InjOn G (W : Set (Fin 3 → ℝ)) := by
+  have injG : InjOn G (W : Set (Fin 3 → ℝ)) := by
     intro w hw w' hw' he
     simp only [G, Prod.mk.injEq] at he
     have hdw := hd w hw
@@ -125,7 +127,7 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
     · show w 0 * _ = _ * w' 0; linear_combination e2
     · show w 1 * _ = _ * w' 1; linear_combination e1 + t * e2
     · show w 2 * _ = _ * w' 2; linear_combination s * e1 + t ^ 2 * e2
-  have hfst : Set.InjOn Prod.fst ((V.image F : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) := by
+  have hfst : InjOn Prod.fst ((V.image F : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) := by
     intro p hp q hq he
     obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hp
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
@@ -151,8 +153,8 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
       simp at e1
       rw [e1] at e2
       simp at e2
-    rw [Finset.filter_image]
-    refine Finset.card_image_le.trans ((Finset.card_le_card ?_).trans (hcap _ hw0))
+    rw [filter_image]
+    refine card_image_le.trans ((Finset.card_le_card ?_).trans (hcap _ hw0))
     intro v hv
     obtain ⟨hvV, hvL⟩ := Finset.mem_filter.mp hv
     refine Finset.mem_filter.mpr ⟨hvV, ?_⟩
@@ -166,8 +168,8 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
     have h0 : -(b * v 0 + (m + t * b) * v 1 + ((m * s - 1) + t ^ 2 * b) * v 2) / A v = 0 := by
       rw [← e]; linarith
     rcases div_eq_zero_iff.mp h0 with h1 | h1
-    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.tail_cons, Matrix.head_cons]
+    · simp only [cons_val_zero, cons_val_one, cons_val_two,
+        Matrix.tail_cons, head_cons]
       linarith
     · exact absurd h1 hAv
   have hcnt : ∀ w ∈ W, (V.image F).filter (fun p => p.2 = (G w).1 * p.1 + (G w).2) =
@@ -180,11 +182,11 @@ theorem main : OMA.R_Erdos101_erdos_101_R9_H2_R4_H3_R1.H1 := by
       exact ⟨v, ⟨hv, (hinc w hw v hv).mp h⟩, rfl⟩
     · rintro ⟨v, ⟨hv, h⟩, rfl⟩
       exact ⟨⟨v, hv, rfl⟩, (hinc w hw v hv).mpr h⟩
-  refine ⟨V.image F, W.image G, Finset.card_image_of_injOn injF, Finset.card_image_of_injOn injG,
+  refine ⟨V.image F, W.image G, card_image_of_injOn injF, card_image_of_injOn injG,
     hfst, hcap', ?_⟩
   intro l hl
   obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hl
-  rw [hcnt w hw, Finset.card_image_of_injOn (injF.mono (fun v hv => (Finset.mem_filter.mp hv).1))]
+  rw [hcnt w hw, card_image_of_injOn (injF.mono (fun v hv => (Finset.mem_filter.mp hv).1))]
   exact (hW w hw).2
 
 end OMAProof79870H1
