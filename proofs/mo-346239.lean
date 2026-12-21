@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_346239
 import Mathlib
 
+open Nat Finset Real
 namespace MO346239
 
 open Matrix
@@ -11,7 +12,7 @@ def Q {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) : ℝ :=
 
 lemma Q_eq {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
     star x ⬝ᵥ (M *ᵥ x) = Q M x := by
-  simp [Q, dotProduct, mulVec, Finset.mul_sum, mul_assoc]
+  simp [Q, dotProduct, mulVec, mul_sum, mul_assoc]
 
 lemma psd_iff {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
     M.PosSemidef ↔ M.IsHermitian ∧ ∀ x, 0 ≤ Q M x := by
@@ -31,59 +32,59 @@ def G (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
 def ind {n : ℕ} (e : ℕ) (i : Fin n) : ℝ := if e ∣ i.val + 1 then 1 else 0
 
 lemma gcd_sum {n : ℕ} (i j : Fin n) :
-    G n i j = ∑ e ∈ Finset.range (n + 1), (Nat.totient e : ℝ) * ind e i * ind e j := by
+    G n i j = ∑ e ∈ range (n + 1), (totient e : ℝ) * ind e i * ind e j := by
   have hdiv : (Nat.gcd (i.val + 1) (j.val + 1)).divisors =
-      (Finset.range (n + 1)).filter (fun e => e ∣ i.val + 1 ∧ e ∣ j.val + 1) := by
+      (range (n + 1)).filter (fun e => e ∣ i.val + 1 ∧ e ∣ j.val + 1) := by
     ext e
-    simp only [Nat.mem_divisors, Finset.mem_filter, Finset.mem_range, Nat.dvd_gcd_iff]
+    simp only [mem_divisors, mem_filter, mem_range, dvd_gcd_iff]
     constructor
     · rintro ⟨h, -⟩
       refine ⟨?_, h⟩
-      have := Nat.le_of_dvd (Nat.succ_pos _) h.1
+      have := le_of_dvd (succ_pos _) h.1
       have := i.isLt
       omega
     · rintro ⟨-, h⟩
-      exact ⟨h, (Nat.gcd_pos_of_pos_left _ (Nat.succ_pos _)).ne'⟩
-  have h := Nat.sum_totient (Nat.gcd (i.val + 1) (j.val + 1))
-  rw [hdiv, Finset.sum_filter] at h
+      exact ⟨h, (gcd_pos_of_pos_left _ (succ_pos _)).ne'⟩
+  have h := sum_totient (Nat.gcd (i.val + 1) (j.val + 1))
+  rw [hdiv, sum_filter] at h
   simp only [G, of_apply]
   rw [← h]
   push_cast
-  refine Finset.sum_congr rfl fun e _ => ?_
+  refine sum_congr rfl fun e _ => ?_
   simp only [ind]
   split_ifs <;> simp_all
 
 lemma Q_gcd {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
-    Q (G n ⊙ M) x = ∑ e ∈ Finset.range (n + 1),
-      (Nat.totient e : ℝ) * Q M (fun i => ind e i * x i) := by
-  simp only [Q, hadamard_apply, gcd_sum, Finset.mul_sum, Finset.sum_mul]
+    Q (G n ⊙ M) x = ∑ e ∈ range (n + 1),
+      (totient e : ℝ) * Q M (fun i => ind e i * x i) := by
+  simp only [Q, hadamard_apply, gcd_sum, mul_sum, sum_mul]
   symm
-  rw [Finset.sum_comm (s := Finset.range (n + 1))]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_comm (s := Finset.range (n + 1))]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [sum_comm (s := range (n + 1))]
+  refine sum_congr rfl fun i _ => ?_
+  rw [sum_comm (s := range (n + 1))]
+  refine sum_congr rfl fun j _ => ?_
+  refine sum_congr rfl fun e _ => ?_
   simp only [ind]
   split_ifs <;> ring
 
 lemma G_hadamard_psd {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : ∀ x, 0 ≤ Q M x) (x : Fin n → ℝ) :
     0 ≤ Q (G n ⊙ M) x := by
   rw [Q_gcd]
-  exact Finset.sum_nonneg fun e _ => mul_nonneg (Nat.cast_nonneg _) (hM _)
+  exact sum_nonneg fun e _ => mul_nonneg (cast_nonneg _) (hM _)
 
 lemma G_hadamard_pd {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : ∀ x, 0 ≤ Q M x)
     (hdiag : ∀ i, 0 < M i i) (x : Fin n → ℝ) (hx : x ≠ 0) :
     0 < Q (G n ⊙ M) x := by
   rw [Q_gcd]
-  refine Finset.sum_pos' (fun e _ => mul_nonneg (Nat.cast_nonneg _) (hM _)) ?_
-  have hne : (Finset.univ.filter fun i => x i ≠ 0).Nonempty := by
+  refine sum_pos' (fun e _ => mul_nonneg (cast_nonneg _) (hM _)) ?_
+  have hne : (univ.filter fun i => x i ≠ 0).Nonempty := by
     by_contra h
     apply hx
     funext i
     by_contra hi
-    exact h ⟨i, by simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hi⟩
-  set L := (Finset.univ.filter fun i => x i ≠ 0).max' hne with hL
-  have hLmem := Finset.max'_mem _ hne
+    exact h ⟨i, by simp only [mem_filter, mem_univ, true_and]; exact hi⟩
+  set L := (univ.filter fun i => x i ≠ 0).max' hne with hL
+  have hLmem := max'_mem _ hne
   rw [← hL] at hLmem
   have hxL : x L ≠ 0 := by simpa using hLmem
   have hy : (fun i => ind (L.val + 1) i * x i) = Pi.single L (x L) := by
@@ -94,19 +95,19 @@ lemma G_hadamard_pd {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (hM : ∀ x, 0 �
     · rw [Pi.single_apply, if_neg hi]
       by_cases hxi : x i = 0
       · simp [hxi]
-      · have hle : i ≤ L := Finset.le_max' _ _ (by simp [hxi])
+      · have hle : i ≤ L := le_max' _ _ (by simp [hxi])
         have hlt : i.val < L.val := lt_of_le_of_ne hle (fun h => hi (Fin.ext h))
         have : ¬ (L.val + 1 ∣ i.val + 1) := fun h => by
-          have := Nat.le_of_dvd (Nat.succ_pos _) h
+          have := le_of_dvd (succ_pos _) h
           omega
         simp [ind, this]
-  refine ⟨L.val + 1, by simp [Finset.mem_range], ?_⟩
+  refine ⟨L.val + 1, by simp [mem_range], ?_⟩
   rw [hy]
   have : Q M (Pi.single L (x L)) = x L * M L L * x L := by
     simp only [Q, Pi.single_apply]
     simp
   rw [this, show x L * M L L * x L = (x L * x L) * M L L by ring]
-  exact mul_pos (Nat.cast_pos.mpr (Nat.totient_pos.mpr (Nat.succ_pos _)))
+  exact mul_pos (cast_pos.mpr (totient_pos.mpr (succ_pos _)))
     (mul_pos (mul_self_pos.mpr hxL) (hdiag L))
 
 
@@ -115,20 +116,20 @@ lemma cauchy_psd {n : ℕ} (y : Fin n → ℝ) :
   have h1 : ∀ t : ℝ, t * (∑ i : Fin n, y i * t ^ (i : ℕ)) ^ 2 =
       ∑ i : Fin n, ∑ j : Fin n, (y i * y j) * t ^ ((i : ℕ) + (j : ℕ) + 1) := by
     intro t
-    rw [sq, Finset.sum_mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [sq, sum_mul_sum, mul_sum]
+    refine sum_congr rfl fun i _ => ?_
+    rw [mul_sum]
+    refine sum_congr rfl fun j _ => ?_
     ring
   have h2 : ∫ t in (0 : ℝ)..1, t * (∑ i : Fin n, y i * t ^ (i : ℕ)) ^ 2 =
       ∑ i : Fin n, ∑ j : Fin n, y i * (1 / ((i : ℝ) + (j : ℝ) + 2)) * y j := by
     simp_rw [h1]
     rw [intervalIntegral.integral_finsetSum (fun i _ => (by fun_prop :
       Continuous fun t : ℝ => ∑ j : Fin n, (y i * y j) * t ^ ((i : ℕ) + (j : ℕ) + 1)).intervalIntegrable _ _)]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine sum_congr rfl fun i _ => ?_
     rw [intervalIntegral.integral_finsetSum (fun j _ => (by fun_prop :
       Continuous fun t : ℝ => (y i * y j) * t ^ ((i : ℕ) + (j : ℕ) + 1)).intervalIntegrable _ _)]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine sum_congr rfl fun j _ => ?_
     rw [intervalIntegral.integral_const_mul, integral_pow]
     push_cast
     have : (0 : ℝ) < (i : ℝ) + (j : ℝ) + 2 := by positivity
@@ -146,8 +147,8 @@ noncomputable def H (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
 lemma H_psd {n : ℕ} (x : Fin n → ℝ) : 0 ≤ Q (H n) x := by
   have : Q (H n) x = 2 * ∑ i : Fin n, ∑ j : Fin n,
       (x i / ((i : ℝ) + 1)) * (1 / ((i : ℝ) + (j : ℝ) + 2)) * (x j / ((j : ℝ) + 1)) := by
-    simp only [Q, H, of_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    simp only [Q, H, of_apply, mul_sum]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
     have : (0 : ℝ) < (i : ℝ) + 1 := by positivity
     have : (0 : ℝ) < (j : ℝ) + 1 := by positivity
     have : (0 : ℝ) < (i : ℝ) + (j : ℝ) + 2 := by positivity
@@ -157,7 +158,7 @@ lemma H_psd {n : ℕ} (x : Fin n → ℝ) : 0 ≤ Q (H n) x := by
   exact mul_nonneg zero_le_two (cauchy_psd _)
 
 lemma G_herm (n : ℕ) : (G n).IsHermitian :=
-  IsHermitian.ext fun i j => by simp [G, Nat.gcd_comm]
+  IsHermitian.ext fun i j => by simp [G, gcd_comm]
 
 lemma H_herm (n : ℕ) : (H n).IsHermitian :=
   IsHermitian.ext fun i j => by
@@ -172,7 +173,7 @@ lemma K_herm (n : ℕ) : (K n).IsHermitian :=
 
 lemma K_pd {n : ℕ} (x : Fin n → ℝ) (hx : x ≠ 0) : 0 < Q (K n) x := by
   refine G_hadamard_pd _ (G_hadamard_psd _ (G_hadamard_psd _ H_psd)) (fun i => ?_) x hx
-  simp only [hadamard_apply, G, H, of_apply, Nat.gcd_self]
+  simp only [hadamard_apply, G, H, of_apply, gcd_self]
   push_cast
   positivity
 
@@ -186,7 +187,7 @@ lemma Kpow_psd {n : ℕ} (m : ℕ) : (Matrix.of fun i j => K n i j ^ m).PosSemid
     rw [psd_iff]
     refine ⟨IsHermitian.ext fun i j => by simp, fun x => ?_⟩
     have : Q (Matrix.of fun i j => K n i j ^ 0) x = (∑ i, x i) ^ 2 := by
-      simp only [Q, of_apply, pow_zero, mul_one, sq, Finset.sum_mul_sum]
+      simp only [Q, of_apply, pow_zero, mul_one, sq, sum_mul_sum]
     rw [this]
     positivity
   | succ m ih =>
@@ -197,43 +198,43 @@ lemma Kpow_psd {n : ℕ} (m : ℕ) : (Matrix.of fun i j => K n i j ^ m).PosSemid
     exact K_psd.hadamard ih
 
 lemma Q_exp {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
-    Q (Matrix.of fun i j => Real.exp (A i j)) x =
+    Q (Matrix.of fun i j => exp (A i j)) x =
       ∑' m : ℕ, Q (Matrix.of fun i j => A i j ^ m) x / (m.factorial : ℝ) := by
-  have hexp : ∀ t : ℝ, Real.exp t = ∑' m : ℕ, t ^ m / (m.factorial : ℝ) := by
+  have hexp : ∀ t : ℝ, exp t = ∑' m : ℕ, t ^ m / (m.factorial : ℝ) := by
     intro t
-    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
+    rw [exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
   have hs : ∀ i j, Summable (fun m : ℕ => x i * (A i j ^ m / (m.factorial : ℝ)) * x j) :=
-    fun i j => ((Real.summable_pow_div_factorial _).mul_left _).mul_right _
+    fun i j => ((summable_pow_div_factorial _).mul_left _).mul_right _
   have h1 : ∀ m : ℕ, Q (Matrix.of fun i j => A i j ^ m) x / (m.factorial : ℝ) =
       ∑ i, ∑ j, x i * (A i j ^ m / (m.factorial : ℝ)) * x j := by
     intro m
-    simp only [Q, of_apply, Finset.sum_div]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    simp only [Q, of_apply, sum_div]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
     ring
   simp_rw [h1]
   simp only [Q, of_apply]
   rw [Summable.tsum_finsetSum (fun i _ => summable_sum fun j _ => hs i j)]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine sum_congr rfl fun i _ => ?_
   rw [Summable.tsum_finsetSum (fun j _ => hs i j)]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [hexp, ← Summable.tsum_mul_left _ (Real.summable_pow_div_factorial _),
-    ← Summable.tsum_mul_right _ ((Real.summable_pow_div_factorial _).mul_left _)]
+  refine sum_congr rfl fun j _ => ?_
+  rw [hexp, ← Summable.tsum_mul_left _ (summable_pow_div_factorial _),
+    ← Summable.tsum_mul_right _ ((summable_pow_div_factorial _).mul_left _)]
 
 lemma E_pd {n : ℕ} (x : Fin n → ℝ) (hx : x ≠ 0) :
-    0 < Q (Matrix.of fun i j => Real.exp (K n i j)) x := by
+    0 < Q (Matrix.of fun i j => exp (K n i j)) x := by
   rw [Q_exp]
   have hnn : ∀ m : ℕ, 0 ≤ Q (Matrix.of fun i j => K n i j ^ m) x / (m.factorial : ℝ) := fun m =>
-    div_nonneg (((psd_iff _).mp (Kpow_psd m)).2 x) (Nat.cast_nonneg _)
+    div_nonneg (((psd_iff _).mp (Kpow_psd m)).2 x) (cast_nonneg _)
   have hsum : Summable fun m : ℕ => Q (Matrix.of fun i j => K n i j ^ m) x / (m.factorial : ℝ) := by
     have : (fun m : ℕ => Q (Matrix.of fun i j => K n i j ^ m) x / (m.factorial : ℝ)) =
         fun m => ∑ i, ∑ j, x i * (K n i j ^ m / (m.factorial : ℝ)) * x j := by
       funext m
-      simp only [Q, of_apply, Finset.sum_div]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+      simp only [Q, of_apply, sum_div]
+      refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
       ring
     rw [this]
     exact summable_sum fun i _ => summable_sum fun j _ =>
-      ((Real.summable_pow_div_factorial _).mul_left _).mul_right _
+      ((summable_pow_div_factorial _).mul_left _).mul_right _
   have h1 := hsum.le_tsum 1 (fun j _ => hnn j)
   have h2 : Q (Matrix.of fun i j => K n i j ^ 1) x / ((1 : ℕ).factorial : ℝ) = Q (K n) x := by
     simp [Q]
@@ -241,8 +242,8 @@ lemma E_pd {n : ℕ} (x : Fin n → ℝ) (hx : x ≠ 0) :
   exact lt_of_lt_of_le (K_pd x hx) h1
 
 lemma Z_eq (n : ℕ) (i j : Fin n) :
-    OMA.S_mo_346239.Z n i j = Real.exp (-1) * Real.exp (K n i j) := by
-  rw [← Real.exp_add]
+    OMA.S_mo_346239.Z n i j = exp (-1) * exp (K n i j) := by
+  rw [← exp_add]
   simp only [OMA.S_mo_346239.Z, OMA.S_mo_346239.d, K, G, H, hadamard_apply, of_apply]
   congr 1
   push_cast
@@ -263,10 +264,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_346239.main := by
       congr 2
       simpa using ((K_herm n).apply j i).symm
     · have : Q (OMA.S_mo_346239.Z n) x =
-          Real.exp (-1) * Q (Matrix.of fun i j => Real.exp (K n i j)) x := by
-        simp only [Q, Z_eq, Matrix.of_apply, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+          exp (-1) * Q (Matrix.of fun i j => exp (K n i j)) x := by
+        simp only [Q, Z_eq, Matrix.of_apply, mul_sum]
+        refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
         ring
       rw [this]
-      exact mul_pos (Real.exp_pos _) (E_pd x hx)
+      exact mul_pos (exp_pos _) (E_pd x hx)
   exact ⟨hpd, hpd.isUnit⟩
