@@ -1,26 +1,27 @@
 import OMAStatements.S_mo_280714
 
+open Finset Function Set Real ENNReal Fin Fintype Matrix
 namespace ZetaAux
 
 open MeasureTheory OMA.S_mo_280714
 
-lemma lt_sorted_zero {m : ℕ} (x : Fin (m + 1) → ℝ) (t : ℝ) :
+lemma zz {m : ℕ} (x : Fin (m + 1) → ℝ) (t : ℝ) :
     t < sorted x 0 ↔ ∀ i, t < x i := by
   constructor
   · intro h i
     have hm := Tuple.monotone_sort x
-    have := hm (Fin.zero_le ((Tuple.sort x).symm i))
+    have := hm (zero_le ((Tuple.sort x).symm i))
     simp only [Function.comp, Equiv.apply_symm_apply] at this
     exact lt_of_lt_of_le h this
   · intro h
     exact h _
 
 lemma sorted_last_le {m : ℕ} (x : Fin (m + 1) → ℝ) (t : ℝ) :
-    sorted x (Fin.last m) ≤ t ↔ ∀ i, x i ≤ t := by
+    sorted x (last m) ≤ t ↔ ∀ i, x i ≤ t := by
   constructor
   · intro h i
     have hm := Tuple.monotone_sort x
-    have := hm (Fin.le_last ((Tuple.sort x).symm i))
+    have := hm (le_last ((Tuple.sort x).symm i))
     simp only [Function.comp, Equiv.apply_symm_apply] at this
     exact this.trans h
   · intro h
@@ -66,22 +67,22 @@ lemma median_le (y : Fin 3 → ℝ) (t : ℝ) :
 
 lemma vol_Iic : (volume.restrict (Set.Icc (0 : ℝ) 1)) (Set.Iic (1 / 2)) = ENNReal.ofReal (1 / 2) := by
   rw [Measure.restrict_apply measurableSet_Iic]
-  have : Set.Iic (1 / 2 : ℝ) ∩ Set.Icc 0 1 = Set.Icc 0 (1 / 2) := by
-    ext x; simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc]; constructor
+  have : Iic (1 / 2 : ℝ) ∩ Set.Icc 0 1 = Set.Icc 0 (1 / 2) := by
+    ext x; simp only [mem_inter_iff, Set.mem_Iic, Set.mem_Icc]; constructor
     · rintro ⟨h1, h2, h3⟩; exact ⟨h2, h1⟩
     · rintro ⟨h1, h2⟩; exact ⟨h2, h1, by linarith⟩
-  rw [this, Real.volume_Icc]; norm_num
+  rw [this, volume_Icc]; norm_num
 
 lemma vol_Ioi : (volume.restrict (Set.Icc (0 : ℝ) 1)) (Set.Ioi (1 / 2)) = ENNReal.ofReal (1 / 2) := by
   rw [Measure.restrict_apply measurableSet_Ioi]
-  have : Set.Ioi (1 / 2 : ℝ) ∩ Set.Icc 0 1 = Set.Ioc (1 / 2) 1 := by
-    ext x; simp only [Set.mem_inter_iff, Set.mem_Ioi, Set.mem_Icc, Set.mem_Ioc]; constructor
+  have : Ioi (1 / 2 : ℝ) ∩ Set.Icc 0 1 = Set.Ioc (1 / 2) 1 := by
+    ext x; simp only [mem_inter_iff, Set.mem_Ioi, Set.mem_Icc, Set.mem_Ioc]; constructor
     · rintro ⟨h1, h2, h3⟩; exact ⟨h1, h3⟩
     · rintro ⟨h1, h3⟩; exact ⟨h1, by linarith, h3⟩
-  rw [this, Real.volume_Ioc]; norm_num
+  rw [this, volume_Ioc]; norm_num
 
-lemma vol_univ : (volume.restrict (Set.Icc (0 : ℝ) 1)) Set.univ = 1 := by
-  rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Icc]; simp
+lemma vol_univ : (volume.restrict (Set.Icc (0 : ℝ) 1)) univ = 1 := by
+  rw [Measure.restrict_apply MeasurableSet.univ, univ_inter, volume_Icc]; simp
 
 end ZetaAux
 
@@ -91,36 +92,36 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_280714.main) := by
   obtain ⟨f, hf, hint, hA⟩ := h 2 3 (by norm_num) (by norm_num)
   set ν : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1) with hν
   set μ : Measure ℝ := ν.withDensity f with hμ
-  have hμuniv : μ Set.univ = 1 := by
+  have hμuniv : μ univ = 1 := by
     rw [hμ, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]; exact hint
-  haveI : IsFiniteMeasure μ := ⟨by rw [hμuniv]; exact ENNReal.one_lt_top⟩
-  have hsum : μ (Set.Iic (1 / 2)) + μ (Set.Ioi (1 / 2)) = 1 := by
-    rw [← measure_union (Set.disjoint_left.mpr fun x h1 h2 => by
+  haveI : IsFiniteMeasure μ := ⟨by rw [hμuniv]; exact one_lt_top⟩
+  have hsum : μ (Iic (1 / 2)) + μ (Ioi (1 / 2)) = 1 := by
+    rw [← measure_union (disjoint_left.mpr fun x h1 h2 => by
       simp only [Set.mem_Iic, Set.mem_Ioi] at h1 h2; linarith) measurableSet_Ioi,
-      Set.Iic_union_Ioi, hμuniv]
+      Iic_union_Ioi, hμuniv]
   have e1 := hA {z | (1 / 2 : ℝ) < z 0} (measurableSet_lt measurable_const (measurable_pi_apply 0))
   have e2 := hA {z | z 1 ≤ (1 / 2 : ℝ)} (measurableSet_le (measurable_pi_apply 1) measurable_const)
   have s1 : {x : Fin 2 → ℝ | sorted x ∈ {z : Fin 2 → ℝ | (1 / 2 : ℝ) < z 0}} =
-      Set.univ.pi (fun _ => Set.Ioi (1 / 2)) := by
-    ext x; simp only [Set.mem_setOf_eq, Set.mem_univ_pi, Set.mem_Ioi]; exact lt_sorted_zero x _
+      Set.univ.pi (fun _ => Ioi (1 / 2)) := by
+    ext x; simp only [mem_setOf_eq, mem_univ_pi, Set.mem_Ioi]; exact zz x _
   have s1' : {y : Fin 3 → ℝ | smallest 2 (by norm_num) y ∈ {z : Fin 2 → ℝ | (1 / 2 : ℝ) < z 0}} =
-      Set.univ.pi (fun _ => Set.Ioi (1 / 2)) := by
-    ext y; simp only [Set.mem_setOf_eq, Set.mem_univ_pi, Set.mem_Ioi]; exact lt_sorted_zero y _
+      Set.univ.pi (fun _ => Ioi (1 / 2)) := by
+    ext y; simp only [mem_setOf_eq, mem_univ_pi, Set.mem_Ioi]; exact zz y _
   have s2 : {x : Fin 2 → ℝ | sorted x ∈ {z : Fin 2 → ℝ | z 1 ≤ (1 / 2 : ℝ)}} =
-      Set.univ.pi (fun _ => Set.Iic (1 / 2)) := by
-    ext x; simp only [Set.mem_setOf_eq, Set.mem_univ_pi, Set.mem_Iic]; exact sorted_last_le x _
-  set P : Set (Fin 3 → ℝ) := Set.univ.pi ![Set.Iic (1 / 2), Set.Iic (1 / 2), Set.univ] with hP
-  set Q : Set (Fin 3 → ℝ) := Set.univ.pi ![Set.Iic (1 / 2), Set.Ioi (1 / 2), Set.Iic (1 / 2)]
+      Set.univ.pi (fun _ => Iic (1 / 2)) := by
+    ext x; simp only [mem_setOf_eq, mem_univ_pi, Set.mem_Iic]; exact sorted_last_le x _
+  set P : Set (Fin 3 → ℝ) := Set.univ.pi ![Iic (1 / 2), Iic (1 / 2), univ] with hP
+  set Q : Set (Fin 3 → ℝ) := Set.univ.pi ![Iic (1 / 2), Ioi (1 / 2), Iic (1 / 2)]
     with hQ
-  set R : Set (Fin 3 → ℝ) := Set.univ.pi ![Set.Ioi (1 / 2), Set.Iic (1 / 2), Set.Iic (1 / 2)]
+  set R : Set (Fin 3 → ℝ) := Set.univ.pi ![Ioi (1 / 2), Iic (1 / 2), Iic (1 / 2)]
     with hR
   have s2' : {y : Fin 3 → ℝ | smallest 2 (by norm_num) y ∈ {z : Fin 2 → ℝ | z 1 ≤ (1 / 2 : ℝ)}} =
       P ∪ Q ∪ R := by
     ext y
-    have hc : (Fin.castLE (by norm_num : 2 ≤ 3) (1 : Fin 2)) = (1 : Fin 3) := rfl
-    show sorted y (Fin.castLE _ 1) ≤ 1 / 2 ↔ _
+    have hc : (castLE (by norm_num : 2 ≤ 3) (1 : Fin 2)) = (1 : Fin 3) := rfl
+    show sorted y (castLE _ 1) ≤ 1 / 2 ↔ _
     rw [hc, median_le]
-    simp only [Set.mem_union, hP, hQ, hR, Set.mem_univ_pi, Fin.forall_fin_succ, Fin.forall_fin_zero_pi]
+    simp only [Set.mem_union, hP, hQ, hR, mem_univ_pi, forall_fin_succ, forall_fin_zero_pi]
     simp
     tauto
   have hPm : MeasurableSet P := MeasurableSet.univ_pi fun i => by
@@ -129,37 +130,37 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_280714.main) := by
     fin_cases i <;> simp [measurableSet_Iic, measurableSet_Ioi]
   have hRm : MeasurableSet R := MeasurableSet.univ_pi fun i => by
     fin_cases i <;> simp [measurableSet_Iic, measurableSet_Ioi]
-  have dPQ : Disjoint P Q := Set.disjoint_left.mpr fun y h1 h2 => by
-    have a := h1 1 (Set.mem_univ _); have b := h2 1 (Set.mem_univ _)
+  have dPQ : Disjoint P Q := disjoint_left.mpr fun y h1 h2 => by
+    have a := h1 1 (mem_univ _); have b := h2 1 (mem_univ _)
     simp at a b; linarith
-  have dPR : Disjoint P R := Set.disjoint_left.mpr fun y h1 h2 => by
-    have a := h1 0 (Set.mem_univ _); have b := h2 0 (Set.mem_univ _)
+  have dPR : Disjoint P R := disjoint_left.mpr fun y h1 h2 => by
+    have a := h1 0 (mem_univ _); have b := h2 0 (mem_univ _)
     simp at a b; linarith
-  have dQR : Disjoint Q R := Set.disjoint_left.mpr fun y h1 h2 => by
-    have a := h1 0 (Set.mem_univ _); have b := h2 0 (Set.mem_univ _)
+  have dQR : Disjoint Q R := disjoint_left.mpr fun y h1 h2 => by
+    have a := h1 0 (mem_univ _); have b := h2 0 (mem_univ _)
     simp at a b; linarith
   rw [s1, s1', Measure.pi_pi, Measure.pi_pi] at e1
-  rw [s2, s2', Measure.pi_pi, measure_union (Set.disjoint_union_left.mpr ⟨dPR, dQR⟩) hRm,
+  rw [s2, s2', Measure.pi_pi, measure_union (disjoint_union_left.mpr ⟨dPR, dQR⟩) hRm,
     measure_union dPQ hQm, hP, hQ, hR, Measure.pi_pi, Measure.pi_pi, Measure.pi_pi] at e2
-  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, Fin.prod_univ_three,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+  simp only [Finset.prod_const, card_univ, Fintype.card_fin, prod_univ_three,
+    cons_val_zero, cons_val_one, cons_val_two, head_cons,
     Matrix.tail_cons] at e1 e2
   rw [vol_Ioi] at e1
   rw [vol_Iic, vol_Ioi, vol_univ] at e2
-  have hfin1 : μ (Set.Iic (1 / 2)) ≠ ⊤ := measure_ne_top _ _
-  have hfin2 : μ (Set.Ioi (1 / 2)) ≠ ⊤ := measure_ne_top _ _
+  have hfin1 : μ (Iic (1 / 2)) ≠ ⊤ := measure_ne_top _ _
+  have hfin2 : μ (Ioi (1 / 2)) ≠ ⊤ := measure_ne_top _ _
   have t1 := congrArg ENNReal.toReal e1
   have t2 := congrArg ENNReal.toReal e2
   have t3 := congrArg ENNReal.toReal hsum
-  rw [ENNReal.toReal_add hfin1 hfin2] at t3
-  simp only [ENNReal.toReal_pow, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by norm_num : (0:ℝ) ≤ 1 / 2),
-    ENNReal.toReal_one] at t1 t2 t3
+  rw [toReal_add hfin1 hfin2] at t3
+  simp only [toReal_pow, toReal_mul, toReal_ofReal (by norm_num : (0:ℝ) ≤ 1 / 2),
+    toReal_one] at t1 t2 t3
   rw [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_add (by finiteness)
     (by finiteness)] at t2
-  simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by norm_num : (0:ℝ) ≤ 1 / 2),
-    ENNReal.toReal_one] at t2
-  have ha := ENNReal.toReal_nonneg (a := μ (Set.Iic (1 / 2)))
-  have hb' : (μ (Set.Ioi (1 / 2))).toReal = 1 - (μ (Set.Iic (1 / 2))).toReal := by linarith
+  simp only [toReal_mul, toReal_ofReal (by norm_num : (0:ℝ) ≤ 1 / 2),
+    toReal_one] at t2
+  have ha := toReal_nonneg (a := μ (Iic (1 / 2)))
+  have hb' : (μ (Ioi (1 / 2))).toReal = 1 - (μ (Iic (1 / 2))).toReal := by linarith
   rw [hb'] at t1
   have h11 : (μ (Set.Iic (1 / 2))).toReal = 11 / 16 := by nlinarith
   rw [h11] at t2
