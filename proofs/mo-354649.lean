@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_354649
 import Mathlib
 
+open Nat Finset List Function Set Real
 namespace OMA.W234
 open OMA.S_mo_354649
 
@@ -8,29 +9,29 @@ noncomputable def G (c p q : ℝ) : ℝ := p * Real.log (1 + q / (c * p))
 
 theorem child (c P D p q : ℝ) (hc : 0 < c) (hP : 0 < P) (hD : 0 < D) (hp : 0 ≤ p) (hq : 0 ≤ q) :
     G c p q ≤ p * Real.log (D / (c * P)) -
-      2 * P * (p / P - Real.sqrt (p / P) * Real.sqrt ((c * p + q) / D)) := by
+      2 * P * (p / P - sqrt (p / P) * sqrt ((c * p + q) / D)) := by
   rcases hp.eq_or_lt with rfl | hp'
   · simp [G]
   · have hr : 0 < p / P := div_pos hp' hP
     have hs : 0 < (c * p + q) / D := div_pos (by positivity) hD
     set r := p / P with hrdef
     set s := (c * p + q) / D with hsdef
-    have hsr : 0 < Real.sqrt r := Real.sqrt_pos.mpr hr
-    have hss : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs
-    have e : 1 + q / (c * p) = D / (c * P) * ((Real.sqrt s / Real.sqrt r) ^ 2) := by
-      rw [div_pow, Real.sq_sqrt hs.le, Real.sq_sqrt hr.le, hrdef, hsdef]
+    have hsr : 0 < sqrt r := sqrt_pos.mpr hr
+    have hss : 0 < sqrt s := sqrt_pos.mpr hs
+    have e : 1 + q / (c * p) = D / (c * P) * ((sqrt s / sqrt r) ^ 2) := by
+      rw [div_pow, sq_sqrt hs.le, sq_sqrt hr.le, hrdef, hsdef]
       field_simp
     have hlog : Real.log (1 + q / (c * p)) =
-        Real.log (D / (c * P)) + 2 * Real.log (Real.sqrt s / Real.sqrt r) := by
-      rw [e, Real.log_mul (by positivity) (by positivity), Real.log_pow]
+        Real.log (D / (c * P)) + 2 * Real.log (sqrt s / sqrt r) := by
+      rw [e, log_mul (by positivity) (by positivity), Real.log_pow]
       push_cast; ring
-    have h1 : Real.log (Real.sqrt s / Real.sqrt r) ≤ Real.sqrt s / Real.sqrt r - 1 :=
-      Real.log_le_sub_one_of_pos (div_pos hss hsr)
+    have h1 : Real.log (sqrt s / sqrt r) ≤ sqrt s / sqrt r - 1 :=
+      log_le_sub_one_of_pos (div_pos hss hsr)
     have h4 : P * r = p := by rw [hrdef]; field_simp
-    have h5 : Real.sqrt r * Real.sqrt r = r := Real.mul_self_sqrt hr.le
-    have h2 : p * (Real.sqrt s / Real.sqrt r) = P * (Real.sqrt r * Real.sqrt s) := by
-      have h6 : p * (Real.sqrt s / Real.sqrt r) =
-          P * (Real.sqrt r * Real.sqrt r) * (Real.sqrt s / Real.sqrt r) := by rw [h5, h4]
+    have h5 : sqrt r * sqrt r = r := mul_self_sqrt hr.le
+    have h2 : p * (sqrt s / sqrt r) = P * (sqrt r * sqrt s) := by
+      have h6 : p * (sqrt s / sqrt r) =
+          P * (sqrt r * sqrt r) * (sqrt s / sqrt r) := by rw [h5, h4]
       rw [h6]; field_simp
     have h3 := mul_le_mul_of_nonneg_left h1 hp
     unfold G
@@ -62,10 +63,10 @@ theorem node (c P Q p0 p1 q0 q1 : ℝ) (hc : 0 < c) (hp0 : 0 ≤ p0) (hp1 : 0 �
     have hr : p0 / P + p1 / P = 1 := by rw [← add_div, ← hP, div_self hPpos.ne']
     have hs : (c * p0 + q0) / D + (c * p1 + q1) / D = 1 := by
       rw [← add_div, hDdef, div_self hD.ne']
-    have ha0 := Real.mul_self_sqrt hr0
-    have ha1 := Real.mul_self_sqrt hr1
-    have hb0 := Real.mul_self_sqrt hs0
-    have hb1 := Real.mul_self_sqrt hs1
+    have ha0 := mul_self_sqrt hr0
+    have ha1 := mul_self_sqrt hr1
+    have hb0 := mul_self_sqrt hs0
+    have hb1 := mul_self_sqrt hs1
     have hrs : p0 / P - (c * p0 + q0) / D = Q / D * (p0 / P - q0 / Q) ∨ Q = 0 := by
       by_cases hQz : Q = 0
       · exact Or.inr hQz
@@ -75,10 +76,10 @@ theorem node (c P Q p0 p1 q0 q1 : ℝ) (hc : 0 < c) (hp0 : 0 ≤ p0) (hp1 : 0 �
     set r1 := p1 / P with hr1d
     set s0 := (c * p0 + q0) / D with hs0d
     set s1 := (c * p1 + q1) / D with hs1d
-    set a0 := Real.sqrt r0 with ha0d
-    set a1 := Real.sqrt r1 with ha1d
-    set b0 := Real.sqrt s0 with hb0d
-    set b1 := Real.sqrt s1 with hb1d
+    set a0 := sqrt r0 with ha0d
+    set a1 := sqrt r1 with ha1d
+    set b0 := sqrt s0 with hb0d
+    set b1 := sqrt s1 with hb1d
     have hPL : P * L = p0 * L + p1 * L := by rw [← add_mul, ← hP]
     have hPr0 : P * r0 = p0 := by rw [hr0d]; field_simp
     have hPr1 : P * r1 = p1 := by rw [hr1d]; field_simp
@@ -109,10 +110,10 @@ theorem node (c P Q p0 p1 q0 q1 : ℝ) (hc : 0 < c) (hp0 : 0 ≤ p0) (hp1 : 0 �
       set w := Q / D with hw
       have hw1 : 1 / 2 ≤ w := by
         rw [hw, le_div_iff₀ hD, hDD]; linarith
-      have ha0n : 0 ≤ a0 := Real.sqrt_nonneg _
-      have hb0n : 0 ≤ b0 := Real.sqrt_nonneg _
-      have ha0le : a0 ≤ 1 := Real.sqrt_le_one.mpr (by linarith)
-      have hb0le : b0 ≤ 1 := Real.sqrt_le_one.mpr (by linarith)
+      have ha0n : 0 ≤ a0 := sqrt_nonneg _
+      have hb0n : 0 ≤ b0 := sqrt_nonneg _
+      have ha0le : a0 ≤ 1 := sqrt_le_one.mpr (by linarith)
+      have hb0le : b0 ≤ 1 := sqrt_le_one.mpr (by linarith)
       have e1 : (w * x) ^ 2 = (a0 - b0) ^ 2 * (a0 + b0) ^ 2 := by
         rw [← hrs, ← ha0, ← hb0]; ring
       have e2 : (a0 + b0) ^ 2 ≤ 4 := by nlinarith
@@ -132,33 +133,33 @@ theorem node (c P Q p0 p1 q0 q1 : ℝ) (hc : 0 < c) (hp0 : 0 ≤ p0) (hp1 : 0 �
       rw [e7]
       linarith
 
-def lev : ℕ → Finset (List Bool)
+def zz : ℕ → Finset (List Bool)
   | 0 => {[]}
-  | n + 1 => (lev n).image (fun x => x ++ [false]) ∪ (lev n).image (fun x => x ++ [true])
+  | n + 1 => (zz n).image (fun x => x ++ [false]) ∪ (zz n).image (fun x => x ++ [true])
 
 theorem sum_lev_succ (h : List Bool → ℝ) (n : ℕ) :
-    ∑ x ∈ lev (n + 1), h x = ∑ x ∈ lev n, (h (x ++ [false]) + h (x ++ [true])) := by
-  have disj : Disjoint ((lev n).image (fun x => x ++ [false]))
-      ((lev n).image (fun x => x ++ [true])) := by
+    ∑ x ∈ zz (n + 1), h x = ∑ x ∈ zz n, (h (x ++ [false]) + h (x ++ [true])) := by
+  have disj : Disjoint ((zz n).image (fun x => x ++ [false]))
+      ((zz n).image (fun x => x ++ [true])) := by
     rw [Finset.disjoint_left]
     intro a ha hb
-    obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨y, -, hy⟩ := Finset.mem_image.mp hb
-    have := (List.append_inj' hy rfl).2
+    obtain ⟨x, -, rfl⟩ := mem_image.mp ha
+    obtain ⟨y, -, hy⟩ := mem_image.mp hb
+    have := (append_inj' hy rfl).2
     simp at this
-  have inj : ∀ b : Bool, ∀ x ∈ lev n, ∀ y ∈ lev n, x ++ [b] = y ++ [b] → x = y :=
-    fun b x _ y _ hxy => List.append_cancel_right hxy
-  rw [lev, Finset.sum_union disj, Finset.sum_image (inj false), Finset.sum_image (inj true),
-    ← Finset.sum_add_distrib]
+  have inj : ∀ b : Bool, ∀ x ∈ zz n, ∀ y ∈ zz n, x ++ [b] = y ++ [b] → x = y :=
+    fun b x _ y _ hxy => append_cancel_right hxy
+  rw [zz, sum_union disj, sum_image (inj false), sum_image (inj true),
+    ← sum_add_distrib]
 
-theorem mem_lev (x : List Bool) : x ∈ lev x.length := by
-  induction x using List.reverseRecOn with
-  | nil => simp [lev]
+theorem mem_lev (x : List Bool) : x ∈ zz x.length := by
+  induction x using reverseRecOn with
+  | nil => simp [zz]
   | append_singleton l a ih =>
-    rw [List.length_append, List.length_singleton, lev, Finset.mem_union]
+    rw [List.length_append, List.length_singleton, zz, Finset.mem_union]
     cases a
-    · exact Or.inl (Finset.mem_image.mpr ⟨l, ih, rfl⟩)
-    · exact Or.inr (Finset.mem_image.mpr ⟨l, ih, rfl⟩)
+    · exact Or.inl (mem_image.mpr ⟨l, ih, rfl⟩)
+    · exact Or.inr (mem_image.mpr ⟨l, ih, rfl⟩)
 
 theorem bound_small (c : ℝ) (hc : 0 < c) (hc2 : c < 1 / 2) : Bound 32 c := by
   classical
@@ -172,7 +173,7 @@ theorem bound_small (c : ℝ) (hc : 0 < c) (hc2 : c < 1 / 2) : Bound 32 c := by
     · exact le_refl _
   have hg0 : ∀ x, 0 ≤ g x := by
     intro x
-    refine mul_nonneg (hP.2.1 x) (Real.log_nonneg ?_)
+    refine mul_nonneg (hP.2.1 x) (log_nonneg ?_)
     have : 0 ≤ Q x / (c * P x) := div_nonneg (hQ.2.1 x) (mul_nonneg hc.le (hP.2.1 x))
     linarith
   have step : ∀ x, g (x ++ [false]) + g (x ++ [true]) + F x / 16 ≤ g x := by
@@ -187,14 +188,14 @@ theorem bound_small (c : ℝ) (hc : 0 < c) (hc2 : c < 1 / 2) : Bound 32 c := by
       linarith
     · simp only [hF, hg, if_neg hx]
       linarith
-  have lvl : ∀ n, ∑ x ∈ lev (n + 1), g x + (∑ x ∈ lev n, F x) / 16 ≤ ∑ x ∈ lev n, g x := by
+  have lvl : ∀ n, ∑ x ∈ zz (n + 1), g x + (∑ x ∈ zz n, F x) / 16 ≤ ∑ x ∈ zz n, g x := by
     intro n
-    rw [sum_lev_succ, Finset.sum_div, ← Finset.sum_add_distrib]
+    rw [sum_lev_succ, sum_div, ← sum_add_distrib]
     exact Finset.sum_le_sum fun x _ => step x
-  have tele : ∀ N, ∑ m ∈ Finset.range N, ∑ x ∈ lev m, F x ≤ 16 * (g [] - ∑ x ∈ lev N, g x) := by
+  have tele : ∀ N, ∑ m ∈ Finset.range N, ∑ x ∈ zz m, F x ≤ 16 * (g [] - ∑ x ∈ zz N, g x) := by
     intro N
     induction N with
-    | zero => simp [lev]
+    | zero => simp [zz]
     | succ N ih => rw [Finset.sum_range_succ]; linarith [lvl N]
   have hg1 : g [] ≤ 2 * (-Real.log c) := by
     simp only [hg, G]
@@ -203,33 +204,33 @@ theorem bound_small (c : ℝ) (hc : 0 < c) (hc2 : c < 1 / 2) : Bound 32 c := by
     have hci : c * c⁻¹ = 1 := mul_inv_cancel₀ hc.ne'
     have hi2 : 2 < c⁻¹ := by nlinarith
     have : Real.log (1 + c⁻¹) ≤ Real.log (c⁻¹ ^ 2) :=
-      Real.log_le_log (by positivity) (by nlinarith)
-    rw [Real.log_pow, Real.log_inv] at this
+      log_le_log (by positivity) (by nlinarith)
+    rw [Real.log_pow, log_inv] at this
     push_cast at this
     linarith
   have fin : ∀ u : Finset (List Bool), ∑ x ∈ u, F x ≤ 32 * (-Real.log c) := by
     intro u
-    have hmaps : ∀ x ∈ u, x.length ∈ Finset.range (u.sup List.length + 1) :=
-      fun x hx => Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.le_sup hx))
-    rw [← Finset.sum_fiberwise_of_maps_to hmaps]
-    have h1 : ∑ m ∈ Finset.range (u.sup List.length + 1), ∑ x ∈ u with x.length = m, F x ≤
-        ∑ m ∈ Finset.range (u.sup List.length + 1), ∑ x ∈ lev m, F x := by
-      refine Finset.sum_le_sum fun m _ => Finset.sum_le_sum_of_subset_of_nonneg ?_
+    have hmaps : ∀ x ∈ u, x.length ∈ Finset.range (u.sup length + 1) :=
+      fun x hx => Finset.mem_range.mpr (lt_succ_of_le (le_sup hx))
+    rw [← sum_fiberwise_of_maps_to hmaps]
+    have h1 : ∑ m ∈ Finset.range (u.sup length + 1), ∑ x ∈ u with x.length = m, F x ≤
+        ∑ m ∈ Finset.range (u.sup length + 1), ∑ x ∈ zz m, F x := by
+      refine Finset.sum_le_sum fun m _ => sum_le_sum_of_subset_of_nonneg ?_
         (fun x _ _ => hF0 x)
       intro x hx
       rw [Finset.mem_filter] at hx
       rw [← hx.2]; exact mem_lev x
-    have h2 := tele (u.sup List.length + 1)
-    have h3 : 0 ≤ ∑ x ∈ lev (u.sup List.length + 1), g x := Finset.sum_nonneg fun x _ => hg0 x
+    have h2 := tele (u.sup length + 1)
+    have h3 : 0 ≤ ∑ x ∈ zz (u.sup length + 1), g x := sum_nonneg fun x _ => hg0 x
     linarith
   have fin2 : ∀ u : Finset T, ∑ x ∈ u, term P Q x ≤ 32 * (-Real.log c) := by
     intro u
     have e1 : ∑ x ∈ u, term P Q x = ∑ x ∈ u, F x :=
-      Finset.sum_congr rfl fun x _ => by simp [hF, x.2]
-    have e2 : ∑ x ∈ u, F x = ∑ y ∈ u.map (Function.Embedding.subtype _), F y :=
-      (Finset.sum_map u (Function.Embedding.subtype _) F).symm
+      sum_congr rfl fun x _ => by simp [hF, x.2]
+    have e2 : ∑ x ∈ u, F x = ∑ y ∈ u.map (Embedding.subtype _), F y :=
+      (sum_map u (Embedding.subtype _) F).symm
     rw [e1, e2]; exact fin _
-  exact ⟨summable_of_sum_le (fun x => ht0 x) fin2, Real.tsum_le_of_sum_le (fun x => ht0 x) fin2⟩
+  exact ⟨summable_of_sum_le (fun x => ht0 x) fin2, tsum_le_of_sum_le (fun x => ht0 x) fin2⟩
 
 noncomputable def P0 (x : List Bool) : ℝ := if x.all (fun b => !b) then 1 else 0
 noncomputable def Q0 (x : List Bool) : ℝ := if x.all (fun b => b) then 1 else 0
@@ -245,7 +246,7 @@ theorem not_unif : ¬ (∃ C : ℝ, ∀ c : ℝ, 0 < c → c < 1 → Bound C c) 
     intro c h0 h1
     obtain ⟨hs, hb⟩ := hC c h0 h1 P0 Q0 {[]} tP0 tQ0 (by
       intro x hx
-      rw [Set.mem_singleton_iff] at hx
+      rw [mem_singleton_iff] at hx
       subst hx
       simp [P0, Q0]; exact h1.le)
     have h2 := hs.le_tsum ⟨[], rfl⟩ (fun j _ => mul_nonneg (tP0.2.1 _) (sq_nonneg _))
@@ -254,15 +255,15 @@ theorem not_unif : ¬ (∃ C : ℝ, ∀ c : ℝ, 0 < c → c < 1 → Bound C c) 
     linarith
   by_cases hCpos : C ≤ 0
   · have h := key (1 / 2) (by norm_num) (by norm_num)
-    have hl : Real.log (1 / 2) < 0 := Real.log_neg (by norm_num) (by norm_num)
+    have hl : Real.log (1 / 2) < 0 := log_neg (by norm_num) (by norm_num)
     nlinarith
   · have hCpos : 0 < C := lt_of_not_ge hCpos
-    have h := key (Real.exp (-(1 / (2 * C)))) (Real.exp_pos _)
+    have h := key (exp (-(1 / (2 * C)))) (exp_pos _)
       (by
         have h0 : 0 < 1 / (2 * C) := by positivity
-        have := Real.exp_lt_exp.mpr (show -(1 / (2 * C)) < 0 by linarith)
-        rwa [Real.exp_zero] at this)
-    rw [Real.log_exp, neg_neg] at h
+        have := exp_lt_exp.mpr (show -(1 / (2 * C)) < 0 by linarith)
+        rwa [exp_zero] at this)
+    rw [log_exp, neg_neg] at h
     have : C * (1 / (2 * C)) = 1 / 2 := by field_simp
     linarith
 
